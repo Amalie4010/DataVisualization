@@ -75,7 +75,23 @@ source("Graphs/GradeDistrubution2026DividedByEducation.R")
 ```
 
 
+# Dropouts per month
 
+A heatmap showing the number of students dropping out of each line of education in a given month.
+There is a direct correlation between student dropout rates being at the highest right before Summer break, which could be speculated to correlate with exams.
+
+```{r, include=FALSE}
+dropout_raw <- read_excel(
+  "Datasets/DropoutsDividedByEducation.xlsx",
+  sheet = "Afbrud",
+  skip = 8
+)
+```
+
+```{r, echo=FALSE}
+source("Graphs/DropoutHeatmap.R")
+dropout_final
+```
 
 
 
