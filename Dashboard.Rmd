@@ -93,8 +93,15 @@ source("Graphs/DropoutHeatmap.R")
 dropout_final
 ```
 
+# Dropouts yearly line graph
 
+A line graph showing the amount of students dropping out of educations by each year. A pattern is difficult to discern. A common denominator does seem to be lower amount of students dropping out during COVID, perhaps there is a correlation between remote studying and either difficulty or stress.
 
+```{r dropout-yearly-trend}
+source("Graphs/DropoutYearlyTrend.R")
+trend_final
+```
 
+<p class="figure-caption">Total annual dropouts per education across school years 2016/2017–2025/2026 (summed from monthly data; July excluded as summer break).</p>
 
 
