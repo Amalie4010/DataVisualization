@@ -46,6 +46,13 @@ studentsStudycourse <- read_excel(
 )
 ```
 
+```{r, include=FALSE}
+gendersXeducation <- read_excel(
+  "Datasets/Gender_Education.xlsx",
+  skip = 2,                                     # skip the year row and the header row
+  col_names = c("Education", "Gender", "2025", "2026")
+)
+```
 
 ```{r, echo=FALSE}
 # This is how to use code from other files.
