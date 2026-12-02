@@ -1,6 +1,6 @@
 ---
 title: "Dashboard"
-author: "Amalie Holten Nielsen, Fraya Andersen and Mathias Nielsen"
+author: "Amalie Holten Nielsen, Freya Andersen and Mathias Nielsen"
 date: "2026-11-21"
 output: 
   html_document:
@@ -39,6 +39,21 @@ gradesDividedByEducation <- read_excel(
 )
 ```
 
+```{r, include=FALSE}
+studentsStudycourse <- read_excel(
+  "Datasets/StudentsStudycourse.xlsx",
+  skip = 1 # skip title
+)
+```
+
+```{r, include=FALSE}
+gendersXeducation <- read_excel(
+  "Datasets/Gender_Education.xlsx",
+  skip = 2,                                     # skip the year row and the header row
+  col_names = c("Education", "Gender", "2025", "2026")
+)
+```
+
 ```{r, echo=FALSE}
 # This is how to use code from other files.
 # In the file bellow, i use the varible "gradesDividedByEducation" that i have made above, because the variable is created before the code below is run, it is able to use it. 
@@ -46,6 +61,10 @@ gradesDividedByEducation <- read_excel(
 
 source("Graphs/GradesDividedByEducation.R")
 chart_2026
+```
+
+```{r, echo=FALSE}
+source("Graphs/Horizontal_Bar_Chart.R")
 ```
 
 You can make a css class is you want som cool spice:
