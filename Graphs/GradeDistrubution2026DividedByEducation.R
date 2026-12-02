@@ -16,5 +16,4 @@ p_Mundtlig <- ggplot(df_long_Mundtlig,
   theme(legend.position = "none") +
   xlab("")
 
-print(p_Mundtlig)
 

@@ -45,17 +45,20 @@ gradesDividedByEducation <- read_excel(
 # Variables are saved in the program, not the file, so no variables can be called the same and make sure to clean the work space (litle broom tho the right somewhere) to be completely sure your code works properly, and arn't using some unrelated variable.
 
 source("Graphs/GradesDividedByEducation.R")
+chart_2026
 ```
 
 You can make a css class is you want som cool spice:
 
 ::: {.side-by-side}
-```{r, echo=FALSE}
+```{r, include=FALSE}
 source("Graphs/GradesDividedByEducation.R")
+chart_2026
 ```
 
-```{r, echo=FALSE}
+```{r, include=FALSE}
 source("Graphs/GradesDividedByEducation.R")
+chart_2026
 ```
 :::
 
@@ -64,90 +67,32 @@ You can try to knit, and see how cool this is.
 
 # How different educations affact your grade
 
-```{r}
+```{r, echo=FALSE}
 GradeDistrubution2026DividedByEducation <- read_excel(
   "Datasets/GradeDistribution2026DevidedByEducation.xlsx"
 )
-```
 
-```{r}
 source("Graphs/GradeDistrubution2026DividedByEducation.R")
-
+p_Mundtlig
 ```
 
 
 # line graph, grades over time with one line per gymnasium
 
-```{r}
+```{r, echo=FALSE}
+source("Graphs/GradesDividedByEducationLine.R")
+GradeDividedByEducation_LinePlot
+```
+
+
+```{r, echo=FALSE}
 df_GradesDevidedBySchool <- read_excel(
   "Datasets/GradesDevidedBySchool.xlsx"
 )
 
-GradeDividedByScool_long <- df_GradesDevidedBySchool |> 
-  # filter(Education == "Stx") |>
-  pivot_longer(
-    cols = -c(School, Education),
-    names_to = "Year",
-    values_to = "Grade"
-  )|>
-mutate(id = paste(School, Education, sep = " – "))
-
-head(GradeDividedByScool_long)
-
-GradeDividedByScool_long |>
-  highlight_key(~id) |>
-  plot_ly(x = ~Year, y = ~Grade, split = ~id,
-          type = "scatter", mode = "lines",
-          color = I("grey70"), line = list(width = 1),
-          hoverinfo = "text", text = ~id) |>
-  highlight(
-    selectize  = TRUE,
-    on         = "plotly_click",
-    off        = "plotly_doubleclick",
-    persistent = TRUE,
-    color      = "red",
-    opacityDim = 0.1
-  ) |>
-  layout(showlegend = FALSE)
+source("Graphs/GradesDividedBySchool.R")
+GradeDividedByScool_plot
 ```
-
-```{r}
-library(tidyverse)
-library(readxl)
-library(plotly)
-library(crosstalk)
-
-df <- read_excel("Datasets/GradesDevidedBySchool.xlsx")
-
-long <- df |>
-  pivot_longer(
-    cols      = -c(School, Education),   # keep Education this time
-    names_to  = "Year",
-    values_to = "Grade"
-  ) |>
-  mutate(id = paste(School, Education, sep = " – "))   # one unique id per line
-
-sd <- SharedData$new(long, key = ~id, group = "grades")
-
-bscols(
-  widths = c(3, 9),
-  filter_select("edu", "Education", sd, ~Education, multiple = FALSE),
-  plot_ly(sd, x = ~Year, y = ~Grade, split = ~id,
-          type = "scatter", mode = "lines",
-          color = I("grey70"), line = list(width = 1),
-          hoverinfo = "text", text = ~id) |>
-    highlight(
-      selectize  = TRUE,
-      on         = "plotly_click",
-      off        = "plotly_doubleclick",
-      persistent = TRUE,
-      color      = "red",
-      opacityDim = 0.1
-    ) |>
-    layout(showlegend = FALSE)
-)
-```
-
 
 # Dropouts per month
 

@@ -1,24 +1,25 @@
 GradeDividedByScool_long <- df_GradesDevidedBySchool |> 
-  filter(Education == "Stx") |>
-  select(-2) |>
+  filter(Education %in% c("Stx", "Htx", "Hhx", "Hf")) |>
   pivot_longer(
-    cols = -School,
+    cols = -c(School, Education),
     names_to = "Year",
     values_to = "Grade"
-  )
+  )|>
+  mutate(id = paste(School, Education, sep = " – "))
 
 head(GradeDividedByScool_long)
 
-GradeDividedByScool_long |>
-  highlight_key(~School) |>
-  plot_ly(x = ~Year, y = ~Grade, split = ~School,
+GradeDividedByScool_plot <- GradeDividedByScool_long |>
+  highlight_key(~id) |>
+  plot_ly(x = ~Year, y = ~Grade, split = ~id,
           type = "scatter", mode = "lines",
           color = I("grey70"), line = list(width = 1),
-          hoverinfo = "text", text = ~School) |>
+          hoverinfo = "text", text = ~id) |>
   highlight(
-    selectize  = TRUE,          # adds the search box
-    on         = "plotly_hover",  # hovering also highlights
+    selectize  = TRUE,
+    on         = "plotly_click",
     off        = "plotly_doubleclick",
+    persistent = TRUE,
     color      = "red",
     opacityDim = 0.1
   ) |>

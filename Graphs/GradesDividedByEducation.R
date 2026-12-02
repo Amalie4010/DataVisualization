@@ -24,5 +24,3 @@ chart_2026 <- ggplot(data_2026, aes(x = Education, y = Grade)) +
     y = "Grade"
   ) +
   theme_minimal()
-
-print(chart_2026)
