@@ -16,6 +16,7 @@ library(tidyverse)
 library(plotly)
 library(htmlwidgets)
 library(jsonlite)
+library(ggiraph)
 ```
 
 # How to and example graph!
@@ -75,7 +76,89 @@ source("Graphs/GradeDistrubution2026DividedByEducation.R")
 ```
 
 
+# line graph, grades over time with one line per gymnasium type
 
+```{r}
+df_GradesDevidedBySchool <- read_excel(
+  "Datasets/GradesDevidedBySchool.xlsx"
+)
+
+GradeDividedByScool_long <- df_GradesDevidedBySchool |> 
+  # filter(Education == "Stx") |>
+  pivot_longer(
+    cols = -c(School, Education),
+    names_to = "Year",
+    values_to = "Grade"
+  )|>
+mutate(id = paste(School, Education, sep = " – "))
+
+head(GradeDividedByScool_long)
+
+GradeDividedByScool_long |>
+  highlight_key(~id) |>
+  plot_ly(x = ~Year, y = ~Grade, split = ~id,
+          type = "scatter", mode = "lines",
+          color = I("grey70"), line = list(width = 1),
+          hoverinfo = "text", text = ~id) |>
+  highlight(
+    selectize  = TRUE,
+    on         = "plotly_click",
+    off        = "plotly_doubleclick",
+    persistent = TRUE,
+    color      = "red",
+    opacityDim = 0.1
+  ) |>
+  layout(showlegend = FALSE)
+```
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(plotly)
+library(crosstalk)
+
+df <- read_excel("Datasets/GradesDevidedBySchool.xlsx")
+
+long <- df |>
+  pivot_longer(
+    cols      = -c(School, Education),   # keep Education this time
+    names_to  = "Year",
+    values_to = "Grade"
+  ) |>
+  mutate(id = paste(School, Education, sep = " – "))   # one unique id per line
+
+sd <- SharedData$new(long, key = ~id, group = "grades")
+
+bscols(
+  widths = c(3, 9),
+  filter_select("edu", "Education", sd, ~Education, multiple = FALSE),
+  plot_ly(sd, x = ~Year, y = ~Grade, split = ~id,
+          type = "scatter", mode = "lines",
+          color = I("grey70"), line = list(width = 1),
+          hoverinfo = "text", text = ~id) |>
+    highlight(
+      selectize  = TRUE,
+      on         = "plotly_click",
+      off        = "plotly_doubleclick",
+      persistent = TRUE,
+      color      = "red",
+      opacityDim = 0.1
+    ) |>
+    layout(showlegend = FALSE)
+)
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
 
 
 

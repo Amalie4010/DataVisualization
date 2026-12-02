@@ -10,11 +10,11 @@ df_long_Mundtlig <- GradeDistrubution2026DividedByEducation %>%
   mutate(Grade = as.numeric(Grade)) %>%
   uncount(`Exam grade`)
 
-p <- ggplot(df_long_Mundtlig,
+p_Mundtlig <- ggplot(df_long_Mundtlig,
             aes(x = Education, y = Grade, fill = Education)) +
   geom_violin() +
   theme(legend.position = "none") +
   xlab("")
 
-print(p)
+print(p_Mundtlig)
 
