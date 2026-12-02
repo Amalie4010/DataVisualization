@@ -105,3 +105,11 @@ trend_final
 <p class="figure-caption">Total annual dropouts per education across school years 2016/2017–2025/2026 (summed from monthly data; July excluded as summer break).</p>
 
 
+## Student absence vs. average exam grade
+
+A scatter plot comparing average student absence percentage against average exam grade (with Bonus A) across Danish gymnasium departments and education programs from 2022 to 2025. Higher absence rates generally correspond to lower average exam grades ($r = -0.62$), though much of this pattern also reflects differences across program tracks such as Stx/Htx versus Hf.
+
+```{r absence-vs-grades, fig.cap="Average student absence (%) vs. average exam grade (with Bonus A) per school department and education program, graduation years 2022–2025 (absence excludes June and July)."}
+source("Graphs/AbsenceVsGradesScatterplot.R")
+absence_grades_plot
+
