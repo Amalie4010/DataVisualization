@@ -46,6 +46,8 @@ studentsStudycourse <- read_excel(
 )
 ```
 
+
+
 ```{r, include=FALSE}
 gendersXeducation <- read_excel(
   "Datasets/Gender_Education.xlsx",
@@ -75,9 +77,8 @@ source("Graphs/GradesDividedByEducation.R")
 chart_2026
 ```
 
-```{r, include=FALSE}
-source("Graphs/GradesDividedByEducation.R")
-chart_2026
+```{r, echo=FALSE}
+source("Graphs/Pyramid.R")
 ```
 :::
 
