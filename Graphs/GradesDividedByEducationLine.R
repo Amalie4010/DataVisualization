@@ -22,4 +22,7 @@ GradeDividedByEducation_LinePlot <- gradesDividedByEducation_long |>
     color      = "red",
     opacityDim = 0.1
   ) |>
-  layout(showlegend = FALSE)
+  layout(
+    showlegend = FALSE,
+    title = "Grade avarage by school type"
+  )
