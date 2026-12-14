@@ -1,0 +1,14 @@
+library(tidyverse)
+library(readxl)
+
+grades_education <- read_excel("data/GradesDividedByEducation.xlsx", skip = 1) |>
+  rename(Education = 1) |>
+  pivot_longer(-Education, names_to = "Year", values_to = "Grade") |>
+  mutate(Year = as.integer(Year))
+
+grades_school <- read_excel("data/GradesDevidedBySchool.xlsx") |>
+  pivot_longer(-c(School, Education), names_to = "Year", values_to = "Grade") |>
+  mutate(Year = as.integer(Year),
+         id = paste(School, Education, sep = " – "))
+
+education_choices <- sort(c("Stx", "Htx", "Hhx", "Hf"))

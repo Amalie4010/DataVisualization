@@ -1,3 +1,18 @@
+library(tidyverse)
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(tidyverse)
+library(plotly)
+library(htmlwidgets)
+library(jsonlite)
+library(ggiraph)
+
+df_GradesDevidedBySchool <- read_excel(
+  "Datasets/GradesDevidedBySchool.xlsx"
+)
+
 GradeDividedByScool_long <- df_GradesDevidedBySchool |> 
   filter(Education %in% c("Stx", "Htx", "Hhx", "Hf")) |>
   pivot_longer(

@@ -1,4 +1,16 @@
-# Convert the table, so that ggplot can read it properly
+library(tidyverse)
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(tidyverse)
+library(plotly)
+library(htmlwidgets)
+library(jsonlite)
+library(ggiraph)
+
+gradesDividedByEducation <- read_excel("../Datasets/GradesDividedByEducation.xlsx", skip = 1)
+
 
 names(gradesDividedByEducation)[1] <- "Education"
 data_long <- gradesDividedByEducation %>% 
@@ -16,11 +28,6 @@ head(data_long)
 data_2026 <- data_long %>%
   filter(Year == "2026")
 
-chart_2026 <- ggplot(data_2026, aes(x = Education, y = Grade)) +
-  geom_col(fill = "steelblue") +
-  labs(
-    title = "Grades in 2026 divided by education",
-    x = "Education",
-    y = "Grade"
-  ) +
-  theme_minimal()
+chart_2026 <- ggplot(data_2026, aes(x = education, y = grade))
+
+chart_2026
