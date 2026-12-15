@@ -8,7 +8,8 @@ ui <- dashboardPage(
     sidebarMenu(
       id = "tabs",
       menuItem("Grades", tabName = "grades", icon = icon("chart-bar"), selected = TRUE),
-      menuItem("Gender", tabName = "gender", icon = icon("chart-bar"), selected = TRUE)
+      menuItem("Gender", tabName = "gender", icon = icon("chart-bar"), selected = TRUE),
+      menuItem("Study Course", tabName = "study_course", icon = icon("chart-bar"), selected = TRUE)
       
     ),
     checkboxGroupInput("education", "Choose education:",
@@ -32,11 +33,17 @@ ui <- dashboardPage(
       tabItem("gender",
          fluidRow(
            box("hello")
-         )   
+         )
+         ),   
+      tabItem("study_course",
+         fluidRow(
+           box(width = 12, plotlyOutput("plot_students_by_course", height = "600px"))
+          ) 
+        )  
       )
     )
   )
-)
+
 
 server <- function(input, output, session) {
   # The education selector
@@ -66,7 +73,10 @@ server <- function(input, output, session) {
   })
   
   # Study course
-  
+  output$plot_students_by_course <- renderPlotly({
+    req(input$education)
+    plot_students_by_course(students_course, year = 2026, highlight_educations = input$education)
+  })
 }
 
 shinyApp(ui, server)

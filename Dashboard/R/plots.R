@@ -45,4 +45,26 @@ plot_grades_by_education <- function(data, highlight_educations = NULL) {
 }
 
 # Study course
-
+plot_students_by_course <- function(data, year = 2026, highlight_educations = NULL) {
+  d <- data |>
+    filter(Year == year) |>
+    mutate(
+      Course    = reorder(Course, Students),
+      highlight = toupper(Uddannelsesymbol) %in% toupper(highlight_educations)
+    )
+  
+  plot_ly(
+    d,
+    x = ~Students, y = ~Course,
+    type = "bar", orientation = "h",
+    marker = list(color = ifelse(d$highlight, "red", "grey70")),
+    hoverinfo = "text",
+    hovertext = ~paste0(Course, ": ", Students, " students")
+  ) |>
+    layout(
+      showlegend = FALSE,
+      title = paste("Number of students in", year, "by study course"),
+      xaxis = list(title = "Number of students"),
+      yaxis = list(title = "")
+    )
+}
