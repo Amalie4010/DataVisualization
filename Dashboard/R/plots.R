@@ -93,3 +93,66 @@ plot_students_by_course <- function(data, educations, percent = FALSE, year = 20
       }
     ")
 }
+
+# Gender
+plot_gender_by_education <- function(data, educations, year = max(data$Year)) {
+  d <- data |>
+    filter(Year == year, Education %in% educations) |>
+    mutate(Education = factor(Education, levels = rev(education_choices)))
+  
+  ticks <- seq(-100, 100, 50)
+  
+  plot_ly(
+    d,
+    x = ~Plot_value, y = ~Education, color = ~Gender,
+    colors = c(Women = "#FF7F0E", Men = "#1F77B4"),
+    type = "bar", orientation = "h",
+    text = ~paste0(round(Percent), "%"), textposition = "outside",
+    hoverinfo = "text",
+    hovertext = ~paste0(Gender, " – ", Education, ": ", round(Percent, 1), "% (", Students, " students)")
+  ) |>
+    layout(
+      barmode = "relative",
+      title = paste("Gender distribution by education in", year),
+      xaxis = list(title = "Share of students", range = c(-110, 110),
+                   tickvals = ticks, ticktext = paste0(abs(ticks), "%")),
+      yaxis = list(title = "", ticksuffix = "   "),
+      legend = list(orientation = "h", x = 0.5, xanchor = "center",
+                    y = -0.2, yanchor = "top"),
+      margin = list(b = 80)
+    )
+}
+
+# Gender 2
+plot_gender_development <- function(data, educations, year = NULL) {
+  d <- data |>
+    filter(Education %in% educations, Gender == "Women")
+  
+  lines <- list(
+    list(type = "line", xref = "paper", x0 = 0, x1 = 1, y0 = 50, y1 = 50,
+         line = list(dash = "dash", color = "#B3B3B3", width = 1))
+  )
+  if (!is.null(year)) {
+    lines <- c(lines, list(
+      list(type = "line", yref = "paper", x0 = year, x1 = year, y0 = 0, y1 = 1,
+           line = list(color = "#B3B3B3", width = 1))
+    ))
+  }
+  
+  plot_ly(
+    d,
+    x = ~Year, y = ~Percent, color = ~Education,
+    type = "scatter", mode = "lines+markers",
+    hoverinfo = "text",
+    hovertext = ~paste0(Education, " ", Year, ": ", round(Percent, 1), "% women")
+  ) |>
+    layout(
+      title = "Share of women over time",
+      xaxis = list(title = "", tickangle = -45),
+      yaxis = list(title = "Share of women", range = c(0, 100), ticksuffix = "%"),
+      shapes = lines,
+      legend = list(orientation = "h", x = 0.5, xanchor = "center",
+                    y = -0.35, yanchor = "top"),
+      margin = list(b = 120)
+    )
+}

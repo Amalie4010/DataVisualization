@@ -25,3 +25,19 @@ students_course <- read_excel("data/Studieretninger_EN.xlsx", skip = 1) |>
   summarise(Students = sum(Students), .groups = "drop") |>
   mutate(Course = paste(Education, StudyCourse, sep = " – ")) |>
   arrange(Year, desc(factor(Education, levels = education_choices)), Students)
+
+# Gender
+gender_education <- read_excel("data/Genders_and_Education.xlsx", skip = 1) |>
+  rename(Education = 1, Gender = 2) |>
+  fill(Education) |>
+  filter(Education %in% education_choices, Gender %in% c("Kvinde", "Mand")) |>
+  pivot_longer(-c(Education, Gender), names_to = "Year", values_to = "Students") |>
+  filter(!is.na(Students)) |>
+  mutate(Gender = recode(Gender, Kvinde = "Women", Mand = "Men")) |>
+  group_by(Year, Education) |>
+  mutate(Percent = Students / sum(Students) * 100) |>
+  ungroup() |>
+  mutate(
+    Gender     = factor(Gender, levels = c("Women", "Men")),
+    Plot_value = ifelse(Gender == "Women", -Percent, Percent)
+  )
