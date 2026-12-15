@@ -36,9 +36,14 @@ ui <- dashboardPage(
          )
          ),   
       tabItem("study_course",
-         fluidRow(
-           box(width = 12, plotlyOutput("plot_students_by_course", height = "600px"))
-          ) 
+        fluidRow(
+            box(width = 12,
+               radioButtons("course_unit", NULL,
+                  choices = c("Number of students" = "count",
+                    "Percentage" = "percent"),
+                     inline = TRUE),
+                  plotlyOutput("plot_students_by_course", height = "600px"))
+          )
         )  
       )
     )
@@ -75,7 +80,10 @@ server <- function(input, output, session) {
   # Study course
   output$plot_students_by_course <- renderPlotly({
     req(input$education)
-    plot_students_by_course(students_course, year = 2026, highlight_educations = input$education)
+    pattern <- paste(tolower(input$education), collapse = "|")
+    students_course |>
+      filter(str_detect(tolower(Education), pattern)) |>
+      plot_students_by_course(year = 2026, percent = input$course_unit == "percent")
   })
 }
 

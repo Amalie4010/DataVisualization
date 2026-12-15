@@ -1,5 +1,6 @@
 library(ggplot2)
 library(plotly)
+library(htmlwidgets)
 
 # Grades over time
 plot_grades_by_school <- function(data, educations, school_ids = NULL) {
@@ -45,26 +46,48 @@ plot_grades_by_education <- function(data, highlight_educations = NULL) {
 }
 
 # Study course
-plot_students_by_course <- function(data, year = 2026, highlight_educations = NULL) {
+plot_students_by_course <- function(data, year = 2026, percent = FALSE) {
   d <- data |>
     filter(Year == year) |>
+    group_by(Education) |>
+    mutate(Percent = Students / sum(Students) * 100) |>
+    ungroup() |>
     mutate(
-      Course    = reorder(Course, Students),
-      highlight = toupper(Uddannelsesymbol) %in% toupper(highlight_educations)
+      Value  = if (percent) Percent else Students,
+      Course = reorder(Course, Value)
     )
   
   plot_ly(
     d,
-    x = ~Students, y = ~Course,
+    x = ~Value, y = ~Course,
     type = "bar", orientation = "h",
-    marker = list(color = ifelse(d$highlight, "red", "grey70")),
+    marker = list(color = "red"),
     hoverinfo = "text",
-    hovertext = ~paste0(Course, ": ", Students, " students")
+    hovertext = ~paste0(Course, ": ", round(Percent, 1), "% (", Students, " students)"),
+    hoverlabel = list(bgcolor = "grey70", bordercolor = "grey70",
+                      font = list(color = "black"))
   ) |>
     layout(
       showlegend = FALSE,
-      title = paste("Number of students in", year, "by study course"),
-      xaxis = list(title = "Number of students"),
-      yaxis = list(title = "")
-    )
+      title = paste(if (percent) "Share of students" else "Number of students",
+                    "in", year, "by study course"),
+      xaxis = list(title = if (percent) "Share of students within the education" else "Number of students",
+                   ticksuffix = if (percent) "%" else ""),
+      yaxis = list(title = "", ticksuffix = "   ")
+    ) |>
+    onRender("
+      function(el) {
+        function bar(d) {
+          return el.querySelectorAll('.barlayer .point path')[d.points[0].pointNumber];
+        }
+        el.on('plotly_hover', function(d) {
+          var b = bar(d);
+          if (b) b.style.fill = '#B3B3B3';
+        });
+        el.on('plotly_unhover', function(d) {
+          var b = bar(d);
+          if (b) b.style.fill = 'red';
+        });
+      }
+    ")
 }
