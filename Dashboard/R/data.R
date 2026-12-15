@@ -15,11 +15,13 @@ grades_school <- read_excel("data/GradesDevidedBySchool.xlsx") |>
 education_choices <- sort(c("Stx", "Htx", "Hhx", "Hf"))
 
 # study course
+#Den fjerne lige alle de grimme/overflødige ting
 students_course <- read_excel("data/Studieretninger_EN.xlsx", skip = 1) |>
   pivot_longer(-c(Education, StudyCourse, Institution, Region),
                names_to = "Year", values_to = "Students") |>
-  filter(!is.na(Students)) |>
+  filter(!is.na(Students), Education %in% education_choices) |>
   mutate(Year = as.integer(Year)) |>
   group_by(Education, StudyCourse, Year) |>
   summarise(Students = sum(Students), .groups = "drop") |>
-  mutate(Course = paste(Education, StudyCourse, sep = " – "))
+  mutate(Course = paste(Education, StudyCourse, sep = " – ")) |>
+  arrange(Year, desc(factor(Education, levels = education_choices)), Students)

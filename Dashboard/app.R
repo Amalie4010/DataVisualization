@@ -80,10 +80,7 @@ server <- function(input, output, session) {
   # Study course
   output$plot_students_by_course <- renderPlotly({
     req(input$education)
-    pattern <- paste(tolower(input$education), collapse = "|")
-    students_course |>
-      filter(str_detect(tolower(Education), pattern)) |>
-      plot_students_by_course(year = 2026, percent = input$course_unit == "percent")
+    plot_students_by_course(students_course, input$education, input$course_unit == "percent")
   })
 }
 

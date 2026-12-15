@@ -46,25 +46,26 @@ plot_grades_by_education <- function(data, highlight_educations = NULL) {
 }
 
 # Study course
-plot_students_by_course <- function(data, year = 2026, percent = FALSE) {
+plot_students_by_course <- function(data, educations, percent = FALSE, year = 2026) {
   d <- data |>
-    filter(Year == year) |>
+    #Den har del gør bare dataen sej hvis man vil have procent
+    filter(Year == year, Education %in% educations) |>
     group_by(Education) |>
     mutate(Percent = Students / sum(Students) * 100) |>
     ungroup() |>
     mutate(
       Value  = if (percent) Percent else Students,
-      Course = reorder(Course, Value)
+      Course = factor(Course, levels = Course)
     )
   
   plot_ly(
     d,
     x = ~Value, y = ~Course,
     type = "bar", orientation = "h",
-    marker = list(color = "red"),
+    marker = list(color = "#B3B3B3"),
     hoverinfo = "text",
     hovertext = ~paste0(Course, ": ", round(Percent, 1), "% (", Students, " students)"),
-    hoverlabel = list(bgcolor = "grey70", bordercolor = "grey70",
+    hoverlabel = list(bgcolor = "red", bordercolor = "red",
                       font = list(color = "black"))
   ) |>
     layout(
@@ -75,6 +76,7 @@ plot_students_by_course <- function(data, year = 2026, percent = FALSE) {
                    ticksuffix = if (percent) "%" else ""),
       yaxis = list(title = "", ticksuffix = "   ")
     ) |>
+    #Den her dimmer er til at gøre det smukt når man hover
     onRender("
       function(el) {
         function bar(d) {
@@ -82,11 +84,11 @@ plot_students_by_course <- function(data, year = 2026, percent = FALSE) {
         }
         el.on('plotly_hover', function(d) {
           var b = bar(d);
-          if (b) b.style.fill = '#B3B3B3';
+          if (b) b.style.fill = 'red';
         });
         el.on('plotly_unhover', function(d) {
           var b = bar(d);
-          if (b) b.style.fill = 'red';
+          if (b) b.style.fill = '#B3B3B3';
         });
       }
     ")
