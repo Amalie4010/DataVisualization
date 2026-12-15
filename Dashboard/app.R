@@ -39,6 +39,7 @@ ui <- dashboardPage(
 )
 
 server <- function(input, output, session) {
+  # The education selector
   selected_education <- debounce(reactive(input$education), 500)
   
   observeEvent(input$education, {
@@ -53,6 +54,7 @@ server <- function(input, output, session) {
                          server = TRUE)
   }, ignoreNULL = FALSE)
   
+  # Grades over time
   output$plot_grades_by_school <- renderPlotly({
     req(input$education)
     plot_grades_by_school(grades_school, input$education, input$school)
@@ -62,6 +64,9 @@ server <- function(input, output, session) {
     req(input$education)
     plot_grades_by_education(grades_education, input$education)
   })
+  
+  # Study course
+  
 }
 
 shinyApp(ui, server)

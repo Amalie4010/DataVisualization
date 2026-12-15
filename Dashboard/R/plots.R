@@ -1,26 +1,7 @@
 library(ggplot2)
 library(plotly)
 
-plot_grades_by_education <- function(data, highlight_educations = NULL) {
-  
-  p <- data |>
-    group_by(Education) |>
-    plot_ly(x = ~Year, y = ~Grade, type = "scatter", mode = "lines",
-            color = I("grey70"), line = list(width = 1),
-            hoverinfo = "text", text = ~Education)
-  
-  red <- filter(data, Education %in% highlight_educations)
-  if (nrow(red) > 0) {
-    p <- p |>
-      add_trace(data = group_by(red, Education),
-                x = ~Year, y = ~Grade, type = "scatter", mode = "lines",
-                color = I("red"), line = list(width = 3),
-                hoverinfo = "text", text = ~Education, inherit = FALSE)
-  }
-  
-  p |> layout(showlegend = FALSE, title = "Grade average by education")
-}
-
+# Grades over time
 plot_grades_by_school <- function(data, educations, school_ids = NULL) {
   d <- filter(data, Education %in% educations)
   
@@ -41,3 +22,27 @@ plot_grades_by_school <- function(data, educations, school_ids = NULL) {
   
   p |> layout(showlegend = FALSE, title = "Grade average by school")
 }
+
+plot_grades_by_education <- function(data, highlight_educations = NULL) {
+  d <- filter(data, Education %in% c("Stx", "Htx", "Hhx", "Hf"))
+  
+  p <- d |>
+    group_by(Education) |>
+    plot_ly(x = ~Year, y = ~Grade, type = "scatter", mode = "lines",
+            color = I("grey70"), line = list(width = 1),
+            hoverinfo = "text", text = ~Education)
+  
+  red <- filter(data, Education %in% highlight_educations)
+  if (nrow(red) > 0) {
+    p <- p |>
+      add_trace(data = group_by(red, Education),
+                x = ~Year, y = ~Grade, type = "scatter", mode = "lines",
+                color = I("red"), line = list(width = 3),
+                hoverinfo = "text", text = ~Education, inherit = FALSE)
+  }
+  
+  p |> layout(showlegend = FALSE, title = "Grade average by education")
+}
+
+# Study course
+
