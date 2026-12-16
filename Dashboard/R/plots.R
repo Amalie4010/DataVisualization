@@ -213,29 +213,89 @@ plot_dropout_development <- function(data, educations, year = NULL) {
 #Well being
 plot_wellbeing_by_school <- function(data, educations, school_ids = NULL,
                                      year = max(data$Year)) {
-  d <- filter(data, Education %in% educations, Year == year)
+  # Plain-language labels. In the data, a higher score is always better (1 = worst, 5 = best)
+  labels <- c(
+    "Academic well-being"  = "I do well academically",
+    "Social well-being"    = "I have good friends at school",
+    "Learning environment" = "Good teaching and classes",
+    "Pressure and worries" = "Little pressure and worry",
+    "Bullying"             = "No bullying"
+  )
+  row_y <- setNames(rev(seq_along(labels)), names(labels))   # first label at the top
   
-  p <- plot_ly(d, x = ~Score, y = ~Indicator, type = "box", orientation = "h",
-               boxpoints = "all", jitter = 0.6, pointpos = 0,
-               fillcolor = "rgba(0,0,0,0)",
-               line = list(color = "grey50", width = 1),
-               marker = list(color = "rgb(179,179,179)", size = 5, opacity = 0.7,
-                             line = list(width = 0)),
-               hoverinfo = "text", text = ~paste0(id, "<br>", Score))
+  d <- data |>
+    filter(Education %in% educations, Year == year) |>
+    mutate(Indicator = as.character(Indicator),
+           Label = labels[Indicator],
+           y = row_y[Indicator])
   
-  red <- filter(d, id %in% school_ids)
-  if (nrow(red) > 0) {
+  # Average and "middle half of schools" for each indicator
+  summary <- d |>
+    group_by(Indicator, Label, y) |>
+    summarise(Average = mean(Score),
+              Low  = quantile(Score, 0.25),
+              High = quantile(Score, 0.75),
+              .groups = "drop")
+  
+  p <- plot_ly() |>
+    add_trace(data = summary, type = "bar", orientation = "h",
+              x = ~High - Low, base = ~Low, y = ~y, width = 0.45,
+              marker = list(color = "rgba(179,179,179,0.45)"),
+              hoverinfo = "text",
+              text = ~paste0(Label, "<br>Most schools score between ",
+                             round(Low, 1), " and ", round(High, 1)),
+              textposition = "none", showlegend = FALSE) |>
+    add_trace(data = summary, type = "scatter", mode = "markers",
+              x = ~Average, y = ~y,
+              marker = list(symbol = "line-ns", size = 26,
+                            line = list(color = "grey30", width = 2)),
+              hoverinfo = "text",
+              text = ~paste0(Label, "<br>Average: ", round(Average, 2)),
+              showlegend = FALSE)
+  
+  # The selected schools, each in its own colour
+  school_colours <- c("#D62728", "#1F77B4", "#2CA02C", "#9467BD",
+                      "#FF7F0E", "#8C564B", "#E377C2", "#17BECF")
+  selected <- intersect(school_ids, unique(d$id))
+  
+  for (i in seq_along(selected)) {
+    offset <- (i - (length(selected) + 1) / 2) * 0.18   # so schools with the same score don't hide each other
+    s <- d |>
+      filter(id == selected[i]) |>
+      mutate(y_pos = y + offset)
     p <- p |>
-      add_trace(data = red, x = ~Score, y = ~Indicator,
-                type = "scatter", mode = "markers",
-                marker = list(color = "red", size = 12,
-                              line = list(color = "white", width = 1)),
-                hoverinfo = "text", text = ~paste0(id, "<br>", Score),
-                inherit = FALSE)
+      add_trace(data = s, type = "scatter", mode = "markers",
+                x = ~Score, y = ~y_pos, name = selected[i],
+                marker = list(color = school_colours[(i - 1) %% length(school_colours) + 1],
+                              size = 13, line = list(color = "white", width = 1)),
+                hoverinfo = "text",
+                text = ~paste0(id, "<br>", Label, ": ", Score))
   }
   
-  p |> layout(showlegend = FALSE,
-              title = paste("Student well-being by school,", year),
-              xaxis = list(title = "Score (1–5)"),
-              yaxis = list(title = ""))
+  notes <- list(
+    list(text = "Grey band: where most schools score  \u00b7  Line: average  \u00b7  Differences under 0.2 are small",
+         xref = "paper", yref = "paper", x = 0.5, y = -0.2,
+         xanchor = "center", yanchor = "top",
+         showarrow = FALSE, font = list(size = 12, color = "grey40"))
+  )
+  if (length(selected) == 0) {
+    notes <- c(notes, list(
+      list(text = "Pick one or more schools in the sidebar to compare them",
+           xref = "paper", yref = "paper", x = 0.02, y = 0.5, xanchor = "left",
+           showarrow = FALSE, font = list(size = 15, color = "#D62728"))
+    ))
+  }
+  
+  p |> layout(
+    title = paste0("How do students feel at their school? (", year, ")"),
+    barmode = "overlay",
+    xaxis = list(title = "\u2190 Worse          Better \u2192",
+                 range = c(1, 5.05), dtick = 1, zeroline = FALSE),
+    yaxis = list(title = "", tickvals = unname(row_y), ticktext = unname(labels),
+                 range = c(0.4, length(labels) + 0.6), ticksuffix = "   "),
+    legend = list(orientation = "h", x = 0.5, xanchor = "center",
+                  y = -0.29, yanchor = "top"),
+    annotations = notes,
+    margin = list(b = 150)
+  )
 }
