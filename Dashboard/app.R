@@ -2,6 +2,7 @@ library(shiny)
 library(shinydashboard)
 library(plotly)
 
+
 ui <- dashboardPage(
   dashboardHeader(title = "Grades"),
   dashboardSidebar(
@@ -11,7 +12,8 @@ ui <- dashboardPage(
       menuItem("Gender", tabName = "gender", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Study Course", tabName = "study_course", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Dropout", tabName = "dropout", icon = icon("chart-bar"), selected = TRUE),
-      menuItem("Well-being", tabName = "wellbeing", icon = icon("face-smile"))
+      menuItem("Well-being", tabName = "wellbeing", icon = icon("face-smile")),
+      menuItem("Absence & Grades Combined", tabName = "absence_grades", icon = icon("chart-line"))
     ),
     selectizeInput(
       "school", "Highlight school:",
@@ -76,6 +78,15 @@ ui <- dashboardPage(
                             selected = tail(wellbeing_years, 1)),
                 box(width = 12, plotlyOutput("plot_wellbeing_by_school", height = "600px"))
               )
+      ),
+      tabItem(
+        tabName = "absence_grades",
+        fluidRow(
+          box(
+            width = 12,
+            plotlyOutput("plot_absence_grades", height = "480px")
+          )
+        )
       )
       )
       
@@ -153,6 +164,13 @@ server <- function(input, output, session) {
     plot_wellbeing_by_school(wellbeing_school, input$education, input$school,
                              year = as.integer(input$wellbeing_year))
   })
+  
+  # Absence Grades Scatterplot
+  output$plot_absence_grades <- renderPlotly({
+    req(input$education)
+    plot_absence_vs_grades(absence_grades_df, input$education, input$school)
+  })
+  
 }
 
 

@@ -210,6 +210,53 @@ plot_dropout_development <- function(data, educations, year = NULL) {
     )
 }
 
+
+# Scatterplot Absence Grades
+
+absence_grades_df <- readxl::read_excel("data/Absence_and_Grades_Combined.xlsx", sheet = "Combined_Data")
+edu_levels <- c("Stx", "Htx", "Hhx", "Hf")
+edu_colors <- c(
+  "Stx" = "#331067",
+  "Htx" = "#942c80",
+  "Hhx" = "#ed5a5f",
+  "Hf"  = "#fea973"
+)
+
+plot_absence_vs_grades <- function(data, educations, school_ids = NULL) {
+  d <- data |>
+    filter(Education %in% educations) |>
+    mutate(Education = factor(Education, levels = edu_levels))
+  fit <- lm(AvgGrade ~ AbsencePct, data = d)
+  r_val <- cor(d$AbsencePct, d$AvgGrade)
+  x_seq <- seq(min(d$AbsencePct), max(d$AbsencePct), length.out = 50)
+  yr_range <- paste0(min(d$Year), "–", max(d$Year))
+  
+  p <- d |>
+    plot_ly(x = ~AbsencePct, y = ~AvgGrade, color = ~Education,
+            colors = edu_colors,
+            type = "scatter", mode = "markers",
+            hoverinfo = "text",
+            text = ~paste0(School, " (", Education, ", ", Year, ")<br>Absence: ",
+                           round(AbsencePct, 1), "%<br>Grade: ", round(AvgGrade, 2))) |>
+    add_lines(x = x_seq, y = predict(fit, newdata = data.frame(AbsencePct = x_seq)),
+              name = paste0("r = ", round(r_val, 2)),
+              color = I("#111111"), line = list(color = "#111111", width = 2),
+              inherit = FALSE)
+  
+  red <- filter(d, id %in% school_ids)
+  if (nrow(red) > 0) {
+    p <- p |>
+      add_trace(data = red, x = ~AbsencePct, y = ~AvgGrade,
+                type = "scatter", mode = "markers",
+                marker = list(size = 12, color = "red", symbol = "circle-open"),
+                hoverinfo = "text", text = ~id, inherit = FALSE)
+  }
+  
+  p |> layout(title = paste0("Absence % vs. Average Grade (", yr_range, ")"),
+              xaxis = list(title = "Absence (%)"),
+              yaxis = list(title = "Average Grade"))
+}
+
 #Well being
 plot_wellbeing_by_school <- function(data, educations, school_ids = NULL,
                                      year = max(data$Year)) {

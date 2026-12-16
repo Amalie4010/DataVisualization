@@ -80,4 +80,9 @@ wellbeing_school <- read_excel("data/Elevtrivsel.xlsx", skip = 1) |>
 
 wellbeing_years <- sort(unique(wellbeing_school$Year))
 
+# Absence Grades
+absence_grades_df <- readxl::read_excel(
+  "data/Absence_and_Grades_Combined.xlsx",
+  sheet = "Combined_Data"
+)
 
