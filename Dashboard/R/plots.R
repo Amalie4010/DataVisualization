@@ -98,7 +98,7 @@ plot_students_by_course <- function(data, educations, percent = FALSE, year = 20
 plot_gender_by_education <- function(data, educations, year = max(data$Year)) {
   d <- data |>
     filter(Year == year, Education %in% educations) |>
-    mutate(Education = factor(Education, levels = rev(education_choices)))
+    mutate(Education = factor(Education, levels = rev(intersect(education_choices, educations))))
   
   ticks <- seq(-100, 100, 50)
   
