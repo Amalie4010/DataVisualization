@@ -208,34 +208,34 @@ plot_dropout_development <- function(data, educations, year = NULL) {
                     y = -0.35, yanchor = "top"),
       margin = list(b = 120)
     )
+}
+
+#Well being
+plot_wellbeing_by_school <- function(data, educations, school_ids = NULL,
+                                     year = max(data$Year)) {
+  d <- filter(data, Education %in% educations, Year == year)
   
-  #Well being
-  plot_wellbeing_by_school <- function(data, educations, school_ids = NULL,
-                                       year = max(data$Year)) {
-    d <- filter(data, Education %in% educations, Year == year)
-    
-    p <- plot_ly(d, x = ~Score, y = ~Indicator, type = "box", orientation = "h",
-                 boxpoints = "all", jitter = 0.6, pointpos = 0,
-                 fillcolor = "rgba(0,0,0,0)",
-                 line = list(color = "grey50", width = 1),
-                 marker = list(color = "rgb(179,179,179)", size = 5, opacity = 0.7,
-                               line = list(width = 0)),
-                 hoverinfo = "text", text = ~paste0(id, "<br>", Score))
-    
-    red <- filter(d, id %in% school_ids)
-    if (nrow(red) > 0) {
-      p <- p |>
-        add_trace(data = red, x = ~Score, y = ~Indicator,
-                  type = "scatter", mode = "markers",
-                  marker = list(color = "red", size = 12,
-                                line = list(color = "white", width = 1)),
-                  hoverinfo = "text", text = ~paste0(id, "<br>", Score),
-                  inherit = FALSE)
-    }
-    
-    p |> layout(showlegend = FALSE,
-                title = paste("Student well-being by school,", year),
-                xaxis = list(title = "Score (1–5)"),
-                yaxis = list(title = ""))
+  p <- plot_ly(d, x = ~Score, y = ~Indicator, type = "box", orientation = "h",
+               boxpoints = "all", jitter = 0.6, pointpos = 0,
+               fillcolor = "rgba(0,0,0,0)",
+               line = list(color = "grey50", width = 1),
+               marker = list(color = "rgb(179,179,179)", size = 5, opacity = 0.7,
+                             line = list(width = 0)),
+               hoverinfo = "text", text = ~paste0(id, "<br>", Score))
+  
+  red <- filter(d, id %in% school_ids)
+  if (nrow(red) > 0) {
+    p <- p |>
+      add_trace(data = red, x = ~Score, y = ~Indicator,
+                type = "scatter", mode = "markers",
+                marker = list(color = "red", size = 12,
+                              line = list(color = "white", width = 1)),
+                hoverinfo = "text", text = ~paste0(id, "<br>", Score),
+                inherit = FALSE)
   }
+  
+  p |> layout(showlegend = FALSE,
+              title = paste("Student well-being by school,", year),
+              xaxis = list(title = "Score (1–5)"),
+              yaxis = list(title = ""))
 }
