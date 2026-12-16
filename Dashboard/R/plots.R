@@ -222,14 +222,21 @@ edu_colors <- c(
   "Hf"  = "#fea973"
 )
 
-plot_absence_vs_grades <- function(data, educations, school_ids = NULL) {
-  d <- data |>
-    filter(Education %in% educations) |>
-    mutate(Education = factor(Education, levels = edu_levels))
+plot_absence_vs_grades <- function(data, educations, school_ids = NULL, year = NULL) {
+  d <- dplyr::filter(data, Education %in% educations)
+  if (!is.null(year)) {
+    d <- dplyr::filter(d, Year == year)
+  }
+  d <- dplyr::mutate(d, Education = factor(Education, levels = edu_levels))
+  
+  if (nrow(d) < 2) {
+    return(plot_ly() |> layout(title = paste("Absence % vs. Average Grade", if (!is.null(year)) paste0("(", year, ")"))))
+  }
+  
   fit <- lm(AvgGrade ~ AbsencePct, data = d)
   r_val <- cor(d$AbsencePct, d$AvgGrade)
   x_seq <- seq(min(d$AbsencePct), max(d$AbsencePct), length.out = 50)
-  yr_range <- paste0(min(d$Year), "–", max(d$Year))
+  yr_label <- if (!is.null(year)) as.character(year) else paste0(min(d$Year), "–", max(d$Year))
   
   p <- d |>
     plot_ly(x = ~AbsencePct, y = ~AvgGrade, color = ~Education,
@@ -243,7 +250,7 @@ plot_absence_vs_grades <- function(data, educations, school_ids = NULL) {
               color = I("#111111"), line = list(color = "#111111", width = 2),
               inherit = FALSE)
   
-  red <- filter(d, id %in% school_ids)
+  red <- dplyr::filter(d, id %in% school_ids)
   if (nrow(red) > 0) {
     p <- p |>
       add_trace(data = red, x = ~AbsencePct, y = ~AvgGrade,
@@ -252,7 +259,7 @@ plot_absence_vs_grades <- function(data, educations, school_ids = NULL) {
                 hoverinfo = "text", text = ~id, inherit = FALSE)
   }
   
-  p |> layout(title = paste0("Absence % vs. Average Grade (", yr_range, ")"),
+  p |> layout(title = paste0("Absence % vs. Average Grade (", yr_label, ")"),
               xaxis = list(title = "Absence (%)"),
               yaxis = list(title = "Average Grade"))
 }

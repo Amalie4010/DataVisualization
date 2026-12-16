@@ -84,8 +84,16 @@ ui <- dashboardPage(
         fluidRow(
           box(
             width = 12,
-            plotlyOutput("plot_absence_grades", height = "480px")
+            plotlyOutput("plot_absence_grades", height = "460px")
           )
+        ),
+        fluidRow(
+          box(width = 6, plotlyOutput("plot_absence_grades_2022", height = "300px")),
+          box(width = 6, plotlyOutput("plot_absence_grades_2023", height = "300px"))
+        ),
+        fluidRow(
+          box(width = 6, plotlyOutput("plot_absence_grades_2024", height = "300px")),
+          box(width = 6, plotlyOutput("plot_absence_grades_2025", height = "300px"))
         )
       )
       )
@@ -169,6 +177,27 @@ server <- function(input, output, session) {
   output$plot_absence_grades <- renderPlotly({
     req(input$education)
     plot_absence_vs_grades(absence_grades_df, input$education, input$school)
+  })
+  
+  # Absence Grades Smaller Yearly Scatterplots
+  output$plot_absence_grades_2022 <- renderPlotly({
+    req(input$education)
+    plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2022)
+  })
+  
+  output$plot_absence_grades_2023 <- renderPlotly({
+    req(input$education)
+    plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2023)
+  })
+  
+  output$plot_absence_grades_2024 <- renderPlotly({
+    req(input$education)
+    plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2024)
+  })
+  
+  output$plot_absence_grades_2025 <- renderPlotly({
+    req(input$education)
+    plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2025)
   })
   
 }
