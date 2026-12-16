@@ -49,11 +49,11 @@ plot_grades_by_education <- function(data, highlight_educations = NULL) {
 plot_students_by_course <- function(data, educations, courses, percent = FALSE, year = 2026) {
   d <- data |>
     # Procent men sejt
-    filter(Year == year, Education %in% educations) |>
+    filter(Year == year, Education %in% educations) |> 
     group_by(Education) |>
     mutate(Percent = Students / sum(Students) * 100) |> 
     ungroup() |>
-    filter(is.null(courses) | StudyCourse %in% courses) |>
+    filter(is.null(courses) | StudyCourse %in% courses) |> # if the text box is empty, i want this graph to display them all. I have tried, but it still shows none.
     mutate(
       Value  = if (percent) Percent else Students,
       Course = factor(Course, levels = Course)

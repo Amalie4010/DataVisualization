@@ -110,7 +110,7 @@ server <- function(input, output, session) {
   
   # Study course
   output$plot_students_by_course <- renderPlotly({
-    req(input$education, input$study_courses)
+    req(input$education)
     validate(need(any(input$education != "Hf"), "No data for Hf in this chart."))
     plot_students_by_course(students_course, input$education, input$study_courses,
                             input$course_unit == "percent")
