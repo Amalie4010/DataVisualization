@@ -10,8 +10,8 @@ ui <- dashboardPage(
       menuItem("Grades", tabName = "grades", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Gender", tabName = "gender", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Study Course", tabName = "study_course", icon = icon("chart-bar"), selected = TRUE),
-      menuItem("Dropout", tabName = "dropout", icon = icon("chart-bar"), selected = TRUE)
-      
+      menuItem("Dropout", tabName = "dropout", icon = icon("chart-bar"), selected = TRUE),
+      menuItem("Well-being", tabName = "wellbeing", icon = icon("face-smile"))
     ),
     selectizeInput(
       "school", "Highlight school:",
@@ -68,8 +68,17 @@ ui <- dashboardPage(
             box(width = 6, plotlyOutput("plot_dropout_heatmap")),
             box(width = 6, plotlyOutput("plot_dropout_development"))
           )
-        )
+        ),
+      tabItem("wellbeing",
+              fluidRow(
+                selectInput("wellbeing_year", "Year:",
+                            choices  = wellbeing_years,
+                            selected = tail(wellbeing_years, 1)),
+                box(width = 12, plotlyOutput("plot_wellbeing_by_school", height = "600px"))
+              )
       )
+      )
+      
     )
   )
 
@@ -136,6 +145,13 @@ server <- function(input, output, session) {
   output$plot_dropout_development <- renderPlotly({
     req(input$education)
     plot_dropout_development(dropout_education, input$education, input$school_year)
+  })
+  
+  #Well being
+  output$plot_wellbeing_by_school <- renderPlotly({
+    req(input$education, input$wellbeing_year)
+    plot_wellbeing_by_school(wellbeing_school, input$education, input$school,
+                             year = as.integer(input$wellbeing_year))
   })
 }
 

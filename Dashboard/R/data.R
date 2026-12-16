@@ -60,6 +60,24 @@ dropout_education <- read_excel("data/DropoutsDividedByEducation.xlsx", skip = 1
 
 dropout_years <- sort(unique(dropout_education$SchoolYear))
 
+#Wellbeing
+wellbeing_school <- read_excel("data/Elevtrivsel.xlsx", skip = 1) |>
+  rename(School = 1, Education = 2, Year = 3, Region = 4,
+         `Academic well-being`  = 5,
+         `Social well-being`    = 6,
+         `Learning environment` = 7,
+         `Pressure and worries` = 8,
+         `Bullying`             = 9) |>
+  filter(!is.na(Year)) |>
+  select(-Region) |>
+  pivot_longer(-c(School, Education, Year), names_to = "Indicator", values_to = "Score") |>
+  filter(!is.na(Score)) |>
+  mutate(Year = as.integer(Year),
+         Indicator = factor(Indicator, levels = rev(c(
+           "Academic well-being", "Social well-being", "Learning environment",
+           "Pressure and worries", "Bullying"))),
+         id = paste(School, Education, sep = " – "))
 
+wellbeing_years <- sort(unique(wellbeing_school$Year))
 
 
