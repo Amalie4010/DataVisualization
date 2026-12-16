@@ -38,6 +38,26 @@ gender_education <- read_excel("data/Genders_and_Education.xlsx", skip = 1) |>
   mutate(Percent = Students / sum(Students) * 100) |>
   ungroup() |>
   mutate(
-    Gender     = factor(Gender, levels = c("Women", "Men")),
+    Gender = factor(Gender, levels = c("Women", "Men")),
     Plot_value = ifelse(Gender == "Women", -Percent, Percent)
   )
+
+# Dropout
+month_levels <- c("August", "September", "October", "November", "December","January", "February", "March", "April", "May", "June")
+
+dropout_education <- read_excel("data/DropoutsDividedByEducation.xlsx", skip = 1) |>
+  rename(Education = 1, Month = 2) |>
+  fill(Education) |>                        # education is only written on the first row of each group
+  filter(Month %in% month_levels) |>        # drops empty rows (and July, if it exists)
+  pivot_longer(-c(Education, Month), names_to = "SchoolYear", values_to = "Dropouts") |>
+  mutate(Dropouts = replace_na(Dropouts, 0)) |>   # empty cells mean no dropouts
+  complete(Education, Month = month_levels, SchoolYear,
+           fill = list(Dropouts = 0)) |>    # makes sure every cell exists, so there are no holes
+  mutate(Month = factor(Month, levels = month_levels),
+         Education = fct_reorder(Education, Dropouts, sum))   # most dropouts at the top
+
+dropout_years <- sort(unique(dropout_education$SchoolYear))
+
+
+
+

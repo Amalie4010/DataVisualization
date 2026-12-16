@@ -156,3 +156,55 @@ plot_gender_development <- function(data, educations, year = NULL) {
       margin = list(b = 120)
     )
 }
+
+# dropout
+plot_dropout_heatmap <- function(data, school_year, educations) {
+  data |>
+    filter(SchoolYear == school_year, Education %in% educations) |>
+    droplevels() |>
+    plot_ly(x = ~Month, y = ~Education, z = ~Dropouts, type = "heatmap",
+            colorscale = "Magma", reversescale = TRUE,
+            zmin = 0, zmax = max(data$Dropouts),
+            xgap = 1, ygap = 1,
+            hovertemplate = "%{y}<br>%{x}: %{z} dropouts<extra></extra>",
+            colorbar = list(title = "Number of<br>dropouts")) |>
+    layout(title = paste("Dropouts per month, school year", school_year),
+           xaxis = list(title = "", tickangle = -45),
+           yaxis = list(title = ""),
+           margin = list(l = 200))
+}
+
+plot_dropout_development <- function(data, educations, year = NULL) {
+  d <- data |>
+    filter(Education %in% educations) |>
+    group_by(Education, SchoolYear) |>
+    summarise(Dropouts = sum(Dropouts), .groups = "drop")
+  
+  lines <- list(
+    list(type = "line", xref = "paper", x0 = 0, x1 = 1, y0 = 50, y1 = 50,
+         line = list(dash = "dash", color = "#B3B3B3", width = 1))
+  )
+  if (!is.null(year)) {
+    lines <- c(lines, list(
+      list(type = "line", yref = "paper", x0 = year, x1 = year, y0 = 0, y1 = 1,
+           line = list(color = "#B3B3B3", width = 1))
+    ))
+  }
+  
+  plot_ly(
+    d,
+    x = ~SchoolYear, y = ~Dropouts, color = ~Education,
+    type = "scatter", mode = "lines+markers",
+    hoverinfo = "text",
+    hovertext = ~paste0(Education, " ", SchoolYear, ": ", Dropouts)
+  ) |>
+    layout(
+      title = "Dropouts per school year",
+      xaxis = list(title = "", tickangle = -45),
+      yaxis = list(title = ""),
+      shapes = lines,
+      legend = list(orientation = "h", x = 0.5, xanchor = "center",
+                    y = -0.35, yanchor = "top"),
+      margin = list(b = 120)
+    )
+}

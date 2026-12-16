@@ -6,6 +6,7 @@ output:
   html_document:
     css: style.css
 ---
+
 ```{r, include=FALSE}
 # Good libaries, you may add (*3*)
 library(tidyverse)
@@ -19,8 +20,6 @@ library(htmlwidgets)
 library(jsonlite)
 library(ggiraph)
 ```
-
-
 
 ```{r, include=FALSE}
 # To make this r-code thing, presse "crl + alt + i".
@@ -48,22 +47,23 @@ source("Graphs/GradesDividedByEducation.R")
 chart_2026
 ```
 
-::: {.side-by-side}
+::: side-by-side
 ```{r, include=FALSE}
 source("Graphs/GradesDividedByEducation.R")
 chart_2026
 ```
-
 :::
+
 # Introduction to data
-All of our data has been found on; uddannelsesstatistik.dk. \
+
+All of our data has been found on; uddannelsesstatistik.dk.\
 This is from the Danish ministry of education, “Undervisningsministeriet”. Seeing as it is a governmental body within Denmark, there is an inherent high level of trust associated with their respective data. On their website, datasets can be found for a variety of criteria, for several levels and directions of education. For every dataset, there is data documentation, giving further insight into how the data has been collected.
 
 All of these datasets are from the parent category; “Gymnasiale uddannelser”
 
 - “Studieretning” (Sub category of; “Studenternes studieretninger og fag”)
   - \+ A filtered version with “Retning” ticked off, “Køn” ticked. Creates a dataset of the amount of students per gender on the different types of gymnasiums
-- “Afbrud” (Sub category of; “Elevtal: Tilgang, afbrud og fuldførelse” > “Afbrud fordelt på gymnasiale uddannelser”)
+- “Afbrud” (Sub category of; “Elevtal: Tilgang, afbrud og fuldførelse” \> “Afbrud fordelt på gymnasiale uddannelser”)
 - “Afdeling - Uddannelse” for student absence (Sub category of; “Elevfravær”)
 - “Afdeling - Eksamensresultat” for exam results (Sub category of; “Studenternes eksamensresultater, fagkarakterer samt socioøkonomisk reference”)
 - “Uddannelse - Eksamensresultat” for exam results (Sub category of; “Studenternes eksamensresultater, fagkarakterer samt socioøkonomisk reference”)
@@ -72,11 +72,10 @@ All of these datasets are from the parent category; “Gymnasiale uddannelser”
 
 We want to give 8-9 grade students an overview of Danish gymnations, in terms of grades, gender distribution, wellbeing and dropout rates, so that they can choose a gymnasion that aligns with their engagement and needs.
 
-__Persona__ \
-Anna is in ninth grade, she is very driven and wants to be around others with the same drive. She is interested in biology, and she is debating whether she wants to join a STX or HTX. She is scared that she will be the only girl if she chooses an HTX. 
+**Persona**\
+Anna is in ninth grade, she is very driven and wants to be around others with the same drive. She is interested in biology, and she is debating whether she wants to join a STX or HTX. She is scared that she will be the only girl if she chooses an HTX.
 
-
-__Research questions:__ 
+**Research questions:**
 
 - What are the most popular study courses?
 - What is the gender distribution on gymnation types?
@@ -87,7 +86,6 @@ __Research questions:__
 - Do absence and grade have a relation?
 - How is the well-being of the students in each gymnasium?
 - Do absence and low wellbeing have a relation?
-
 
 # StudentsStudycourses
 
@@ -103,6 +101,7 @@ source("Graphs/Horizontal_Bar_Chart.R")
 ```
 
 # Gender distrubution
+
 ```{r, include=FALSE}
 gendersXeducation <- read_excel(
   "Datasets/Gender_Education.xlsx",
@@ -116,9 +115,12 @@ source("Graphs/Pyramid.R")
 ```
 
 # line graph, grades over time
+
+```{=html}
 <style>
   .plotly-crosstalk-select label.control-label { display: none; }
 </style>
+```
 
 ```{r, echo=FALSE, message=FALSE}
 source("Graphs/GradesDividedByEducationLine.R")
@@ -136,8 +138,7 @@ GradeDividedByScool_plot
 
 # Dropouts per month
 
-A heatmap showing the number of students dropping out of each line of education in a given month.
-There is a direct correlation between student dropout rates being at the highest right before Summer break, which could be speculated to correlate with exams.
+A heatmap showing the number of students dropping out of each line of education in a given month. There is a direct correlation between student dropout rates being at the highest right before Summer break, which could be speculated to correlate with exams.
 
 ```{r, include=FALSE}
 dropout_raw <- read_excel(
@@ -161,7 +162,11 @@ source("Graphs/DropoutYearlyTrend.R")
 trend_final
 ```
 
-<p class="figure-caption">Total annual dropouts per education across school years 2016/2017–2025/2026 (summed from monthly data; July excluded as summer break).</p>
+<p class="figure-caption">
+
+Total annual dropouts per education across school years 2016/2017–2025/2026 (summed from monthly data; July excluded as summer break).
+
+</p>
 
 ## Student absence vs. average exam grade
 
@@ -182,5 +187,3 @@ GradeDistrubution2026DividedByEducation <- read_excel(
 source("Graphs/GradeDistrubution2026DividedByEducation.R")
 p_Mundtlig
 ```
-
-

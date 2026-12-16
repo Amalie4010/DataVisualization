@@ -9,7 +9,8 @@ ui <- dashboardPage(
       id = "tabs",
       menuItem("Grades", tabName = "grades", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Gender", tabName = "gender", icon = icon("chart-bar"), selected = TRUE),
-      menuItem("Study Course", tabName = "study_course", icon = icon("chart-bar"), selected = TRUE)
+      menuItem("Study Course", tabName = "study_course", icon = icon("chart-bar"), selected = TRUE),
+      menuItem("Dropout", tabName = "dropout", icon = icon("chart-bar"), selected = TRUE)
       
     ),
     checkboxGroupInput("education", "Choose education:",
@@ -52,7 +53,16 @@ ui <- dashboardPage(
                      inline = TRUE),
                   plotlyOutput("plot_students_by_course", height = "600px"))
           )
-        )  
+        ),
+        tabItem("dropout",
+          fluidRow(
+            selectInput("school_year", "School year:",
+                        choices  = dropout_years,
+                        selected = tail(dropout_years, 1)),
+            box(width = 6, plotlyOutput("plot_dropout_heatmap")),
+            box(width = 6, plotlyOutput("plot_dropout_development"))
+          )
+        )
       )
     )
   )
@@ -102,6 +112,18 @@ server <- function(input, output, session) {
     req(input$education)
     plot_gender_development(gender_education, input$education, input$gender_year)
   })
+  
+  # Dropout
+  output$plot_dropout_heatmap <- renderPlotly({
+    req(input$education)
+    plot_dropout_heatmap(dropout_education, input$school_year, input$education)
+  })
+  
+  output$plot_dropout_development <- renderPlotly({
+    req(input$education)
+    plot_dropout_development(dropout_education, input$education, input$school_year)
+  })
 }
+
 
 shinyApp(ui, server)
