@@ -26,6 +26,8 @@ students_course <- read_excel("data/Studieretninger_EN.xlsx", skip = 1) |>
   mutate(Course = paste(Education, StudyCourse, sep = " – ")) |>
   arrange(Year, desc(factor(Education, levels = education_choices)), Students)
 
+study_courses <- sort(unique(students_course$StudyCourse))
+
 # Gender
 gender_education <- read_excel("data/Genders_and_Education.xlsx", skip = 1) |>
   rename(Education = 1, Gender = 2) |>

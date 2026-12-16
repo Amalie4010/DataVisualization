@@ -13,15 +13,18 @@ ui <- dashboardPage(
       menuItem("Dropout", tabName = "dropout", icon = icon("chart-bar"), selected = TRUE)
       
     ),
-    checkboxGroupInput("education", "Choose education:",
-                       choices = education_choices,
-                       selected = education_choices),
     selectizeInput(
       "school", "Highlight school:",
       choices  = NULL,
       multiple = TRUE,
       options  = list(placeholder = "Type a school name...")
-    )
+    ),
+    checkboxGroupInput("education", "Choose education:",
+                       choices = education_choices,
+                       selected = education_choices),
+    checkboxGroupInput("study_courses", "Choose education:",
+                       choices = study_courses,
+                       selected = study_courses)
   ),
   dashboardBody(
     tabItems(
