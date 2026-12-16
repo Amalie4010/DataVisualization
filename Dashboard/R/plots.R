@@ -264,6 +264,61 @@ plot_absence_vs_grades <- function(data, educations, school_ids = NULL, year = N
               yaxis = list(title = "Average Grade"))
 }
 
+
+# Completion rate dumbbell
+
+completion_df <- readxl::read_excel("data/CompletionCombined.xlsx", sheet = "Combined") |>
+  dplyr::mutate(
+    rate      = completed / started,
+    programme = factor(programme, levels = c("Stx (3 years)", "Hhx (3 years)",
+                                             "Htx (3 years)", "Hf (2 years)")),
+    edu_short = sub(" \\(.*\\)", "", as.character(programme))
+  )
+
+plot_completion <- function(data, educations) {
+  d <- data |>
+    dplyr::filter(edu_short %in% educations) |>
+    dplyr::group_by(programme) |>
+    dplyr::mutate(label_x = started + (max(started) - min(completed)) * 0.045) |>
+    dplyr::ungroup()
+  
+  d_long <- d |>
+    tidyr::pivot_longer(c(started, completed), names_to = "stage", values_to = "students") |>
+    dplyr::mutate(stage = factor(stage, levels = c("started", "completed"),
+                                 labels = c("Started", "Completed")))
+  
+  g <- ggplot() +
+    geom_segment(data = d,
+                 aes(x = completed, xend = started, y = started_in, yend = started_in),
+                 colour = "grey70", linewidth = 1.2) +
+    geom_point(data = d_long,
+               aes(x = students, y = started_in, colour = stage,
+                   text = paste0(stage, ": ", scales::comma(students), " (", started_in, ")")),
+               size = 3.5) +
+    geom_text(data = d,
+              aes(x = label_x, y = started_in, label = scales::percent(rate, accuracy = 1)),
+              size = 3.3) +
+    facet_wrap(~ programme, scales = "free", ncol = 2) +
+    scale_y_discrete(limits = rev) +
+    scale_x_continuous(labels = scales::comma,
+                       expand = expansion(mult = c(0.05, 0.22))) +
+    scale_colour_manual(values = c("Started" = "#FB8861", "Completed" = "#51127C")) +
+    labs(
+      title = "Students who started vs. students who completed",
+      subtitle = "Percentage = share of the students who started that finished in the expected year",
+      x = "Number of students", y = "School year they started", colour = NULL,
+      caption = "Completions are counted in the school year the students would normally finish.\nLate finishers and transfers cause small mismatches. Blank cells counted as 0."
+    ) +
+    theme_minimal(base_size = 12) +
+    theme(
+      legend.position = "bottom",
+      panel.grid.minor = element_blank(),
+      panel.spacing.y = grid::unit(2.5, "lines")
+    )
+}
+
+
+
 #Well being
 plot_wellbeing_by_school <- function(data, educations, school_ids = NULL,
                                      year = max(data$Year)) {

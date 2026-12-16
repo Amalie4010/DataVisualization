@@ -13,7 +13,8 @@ ui <- dashboardPage(
       menuItem("Study Course", tabName = "study_course", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Dropout", tabName = "dropout", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Well-being", tabName = "wellbeing", icon = icon("face-smile")),
-      menuItem("Absence & Grades Combined", tabName = "absence_grades", icon = icon("chart-line"))
+      menuItem("Absence & Grades Combined", tabName = "absence_grades", icon = icon("chart-line")),
+      menuItem("Completion", tabName = "completion", icon = icon("graduation-cap"))
     ),
     selectizeInput(
       "school", "Highlight school:",
@@ -94,6 +95,15 @@ ui <- dashboardPage(
         fluidRow(
           box(width = 6, plotlyOutput("plot_absence_grades_2024", height = "300px")),
           box(width = 6, plotlyOutput("plot_absence_grades_2025", height = "300px"))
+        )
+      ),
+      tabItem(
+        tabName = "completion",
+        fluidRow(
+          box(
+            width = 12,
+            plotlyOutput("plot_completion", height = "650px")
+          )
         )
       )
       )
@@ -198,6 +208,12 @@ server <- function(input, output, session) {
   output$plot_absence_grades_2025 <- renderPlotly({
     req(input$education)
     plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2025)
+  })
+  
+  #Completion
+  output$plot_completion <- renderPlotly({
+    req(input$education)
+    plot_completion(completion_df, input$education)
   })
   
 }
