@@ -53,7 +53,7 @@ plot_students_by_course <- function(data, educations, courses, percent = FALSE, 
     group_by(Education) |>
     mutate(Percent = Students / sum(Students) * 100) |> 
     ungroup() |>
-    filter(StudyCourse %in% courses) |>
+    filter(is.null(courses) | StudyCourse %in% courses) |>
     mutate(
       Value  = if (percent) Percent else Students,
       Course = factor(Course, levels = Course)
