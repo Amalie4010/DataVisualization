@@ -46,13 +46,14 @@ plot_grades_by_education <- function(data, highlight_educations = NULL) {
 }
 
 # Study course
-plot_students_by_course <- function(data, educations, percent = FALSE, year = 2026) {
+plot_students_by_course <- function(data, educations, courses, percent = FALSE, year = 2026) {
   d <- data |>
-    #Den har del gør bare dataen sej hvis man vil have procent
+    # Procent men sejt
     filter(Year == year, Education %in% educations) |>
     group_by(Education) |>
-    mutate(Percent = Students / sum(Students) * 100) |>
+    mutate(Percent = Students / sum(Students) * 100) |> 
     ungroup() |>
+    filter(StudyCourse %in% courses) |>
     mutate(
       Value  = if (percent) Percent else Students,
       Course = factor(Course, levels = Course)
