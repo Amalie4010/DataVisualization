@@ -22,9 +22,12 @@ ui <- dashboardPage(
     checkboxGroupInput("education", "Choose education:",
                        choices = education_choices,
                        selected = education_choices),
-    checkboxGroupInput("study_courses", "Choose education:",
-                       choices = study_courses,
-                       selected = study_courses)
+    selectizeInput(
+      "study_courses", "Choose study cours:",
+      choices  = NULL,
+      multiple = TRUE,
+      options  = list(placeholder = "Type a study course...")
+    )
   ),
   dashboardBody(
     tabItems(
@@ -86,6 +89,13 @@ server <- function(input, output, session) {
                          selected = intersect(input$school, ids),
                          server = TRUE)
   }, ignoreNULL = FALSE)
+  
+  # The course selector
+  updateSelectizeInput(
+    session, "study_courses",
+    choices = study_courses,
+    server  = TRUE
+  )
   
   # Grades over time
   output$plot_grades_by_school <- renderPlotly({
