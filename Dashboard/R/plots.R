@@ -210,6 +210,7 @@ plot_dropout_development <- function(data, educations, year = NULL) {
     )
 }
 
+
 # Animation
 plot_wellbeing_absence <- function(data, educations, school_ids = NULL) {
   
@@ -247,4 +248,202 @@ plot_wellbeing_absence <- function(data, educations, school_ids = NULL) {
      ) |>
     animation_opts(frame = 800, transition = 400, redraw = FALSE) |>
     animation_slider(currentvalue = list(prefix = "Year: "))
+}
+
+# Scatterplot Absence Grades
+
+absence_grades_df <- readxl::read_excel("data/Absence_and_Grades_Combined.xlsx", sheet = "Combined_Data")
+edu_levels <- c("Stx", "Htx", "Hhx", "Hf")
+edu_colors <- c(
+  "Stx" = "#331067",
+  "Htx" = "#942c80",
+  "Hhx" = "#ed5a5f",
+  "Hf"  = "#fea973"
+)
+
+plot_absence_vs_grades <- function(data, educations, school_ids = NULL, year = NULL) {
+  d <- dplyr::filter(data, Education %in% educations)
+  if (!is.null(year)) {
+    d <- dplyr::filter(d, Year == year)
+  }
+  d <- dplyr::mutate(d, Education = factor(Education, levels = edu_levels))
+  
+  if (nrow(d) < 2) {
+    return(plot_ly() |> layout(title = paste("Absence % vs. Average Grade", if (!is.null(year)) paste0("(", year, ")"))))
+  }
+  
+  fit <- lm(AvgGrade ~ AbsencePct, data = d)
+  r_val <- cor(d$AbsencePct, d$AvgGrade)
+  x_seq <- seq(min(d$AbsencePct), max(d$AbsencePct), length.out = 50)
+  yr_label <- if (!is.null(year)) as.character(year) else paste0(min(d$Year), "–", max(d$Year))
+  
+  p <- d |>
+    plot_ly(x = ~AbsencePct, y = ~AvgGrade, color = ~Education,
+            colors = edu_colors,
+            type = "scatter", mode = "markers",
+            hoverinfo = "text",
+            text = ~paste0(School, " (", Education, ", ", Year, ")<br>Absence: ",
+                           round(AbsencePct, 1), "%<br>Grade: ", round(AvgGrade, 2))) |>
+    add_lines(x = x_seq, y = predict(fit, newdata = data.frame(AbsencePct = x_seq)),
+              name = paste0("r = ", round(r_val, 2)),
+              color = I("#111111"), line = list(color = "#111111", width = 2),
+              inherit = FALSE)
+  
+  red <- dplyr::filter(d, id %in% school_ids)
+  if (nrow(red) > 0) {
+    p <- p |>
+      add_trace(data = red, x = ~AbsencePct, y = ~AvgGrade,
+                type = "scatter", mode = "markers",
+                marker = list(size = 12, color = "red", symbol = "circle-open"),
+                hoverinfo = "text", text = ~id, inherit = FALSE)
+  }
+  
+  p |> layout(title = paste0("Absence % vs. Average Grade (", yr_label, ")"),
+              xaxis = list(title = "Absence (%)"),
+              yaxis = list(title = "Average Grade"))
+}
+
+
+# Completion rate dumbbell
+
+completion_df <- readxl::read_excel("data/CompletionCombined.xlsx", sheet = "Combined") |>
+  dplyr::mutate(
+    rate      = completed / started,
+    programme = factor(programme, levels = c("Stx (3 years)", "Hhx (3 years)",
+                                             "Htx (3 years)", "Hf (2 years)")),
+    edu_short = sub(" \\(.*\\)", "", as.character(programme))
+  )
+
+plot_completion <- function(data, educations) {
+  d <- data |>
+    dplyr::filter(edu_short %in% educations) |>
+    dplyr::group_by(programme) |>
+    dplyr::mutate(label_x = started + (max(started) - min(completed)) * 0.045) |>
+    dplyr::ungroup()
+  
+  d_long <- d |>
+    tidyr::pivot_longer(c(started, completed), names_to = "stage", values_to = "students") |>
+    dplyr::mutate(stage = factor(stage, levels = c("started", "completed"),
+                                 labels = c("Started", "Completed")))
+  
+  g <- ggplot() +
+    geom_segment(data = d,
+                 aes(x = completed, xend = started, y = started_in, yend = started_in),
+                 colour = "grey70", linewidth = 1.2) +
+    geom_point(data = d_long,
+               aes(x = students, y = started_in, colour = stage,
+                   text = paste0(stage, ": ", scales::comma(students), " (", started_in, ")")),
+               size = 3.5) +
+    geom_text(data = d,
+              aes(x = label_x, y = started_in, label = scales::percent(rate, accuracy = 1)),
+              size = 3.3) +
+    facet_wrap(~ programme, scales = "free", ncol = 2) +
+    scale_y_discrete(limits = rev) +
+    scale_x_continuous(labels = scales::comma,
+                       expand = expansion(mult = c(0.05, 0.22))) +
+    scale_colour_manual(values = c("Started" = "#FB8861", "Completed" = "#51127C")) +
+    labs(
+      title = "Students who started vs. students who completed",
+      subtitle = "Percentage = share of the students who started that finished in the expected year",
+      x = "Number of students", y = "School year they started", colour = NULL,
+      caption = "Completions are counted in the school year the students would normally finish.\nLate finishers and transfers cause small mismatches. Blank cells counted as 0."
+    ) +
+    theme_minimal(base_size = 12) +
+    theme(
+      legend.position = "bottom",
+      panel.grid.minor = element_blank(),
+      panel.spacing.y = grid::unit(2.5, "lines")
+    )
+}
+
+
+
+#Well being
+plot_wellbeing_by_school <- function(data, educations, school_ids = NULL,
+                                     year = max(data$Year)) {
+  # Plain-language labels. In the data, a higher score is always better (1 = worst, 5 = best)
+  labels <- c(
+    "Academic well-being"  = "I do well academically",
+    "Social well-being"    = "I have good friends at school",
+    "Learning environment" = "Good teaching and classes",
+    "Pressure and worries" = "Little pressure and worry",
+    "Bullying"             = "No bullying"
+  )
+  row_y <- setNames(rev(seq_along(labels)), names(labels))   # first label at the top
+  
+  d <- data |>
+    filter(Education %in% educations, Year == year) |>
+    mutate(Indicator = as.character(Indicator),
+           Label = labels[Indicator],
+           y = row_y[Indicator])
+  
+  # Average and "middle half of schools" for each indicator
+  summary <- d |>
+    group_by(Indicator, Label, y) |>
+    summarise(Average = mean(Score),
+              Low  = quantile(Score, 0.25),
+              High = quantile(Score, 0.75),
+              .groups = "drop")
+  
+  p <- plot_ly() |>
+    add_trace(data = summary, type = "bar", orientation = "h",
+              x = ~High - Low, base = ~Low, y = ~y, width = 0.45,
+              marker = list(color = "rgba(179,179,179,0.45)"),
+              hoverinfo = "text",
+              text = ~paste0(Label, "<br>Most schools score between ",
+                             round(Low, 1), " and ", round(High, 1)),
+              textposition = "none", showlegend = FALSE) |>
+    add_trace(data = summary, type = "scatter", mode = "markers",
+              x = ~Average, y = ~y,
+              marker = list(symbol = "line-ns", size = 26,
+                            line = list(color = "grey30", width = 2)),
+              hoverinfo = "text",
+              text = ~paste0(Label, "<br>Average: ", round(Average, 2)),
+              showlegend = FALSE)
+  
+  # The selected schools, each in its own colour
+  school_colours <- c("#D62728", "#1F77B4", "#2CA02C", "#9467BD",
+                      "#FF7F0E", "#8C564B", "#E377C2", "#17BECF")
+  selected <- intersect(school_ids, unique(d$id))
+  
+  for (i in seq_along(selected)) {
+    offset <- (i - (length(selected) + 1) / 2) * 0.18   # so schools with the same score don't hide each other
+    s <- d |>
+      filter(id == selected[i]) |>
+      mutate(y_pos = y + offset)
+    p <- p |>
+      add_trace(data = s, type = "scatter", mode = "markers",
+                x = ~Score, y = ~y_pos, name = selected[i],
+                marker = list(color = school_colours[(i - 1) %% length(school_colours) + 1],
+                              size = 13, line = list(color = "white", width = 1)),
+                hoverinfo = "text",
+                text = ~paste0(id, "<br>", Label, ": ", Score))
+  }
+  
+  notes <- list(
+    list(text = "Grey band: where most schools score  \u00b7  Line: average  \u00b7  Differences under 0.2 are small",
+         xref = "paper", yref = "paper", x = 0.5, y = -0.2,
+         xanchor = "center", yanchor = "top",
+         showarrow = FALSE, font = list(size = 12, color = "grey40"))
+  )
+  if (length(selected) == 0) {
+    notes <- c(notes, list(
+      list(text = "Pick one or more schools in the sidebar to compare them",
+           xref = "paper", yref = "paper", x = 0.02, y = 0.5, xanchor = "left",
+           showarrow = FALSE, font = list(size = 15, color = "#D62728"))
+    ))
+  }
+  
+  p |> layout(
+    title = paste0("How do students feel at their school? (", year, ")"),
+    barmode = "overlay",
+    xaxis = list(title = "\u2190 Worse          Better \u2192",
+                 range = c(1, 5.05), dtick = 1, zeroline = FALSE),
+    yaxis = list(title = "", tickvals = unname(row_y), ticktext = unname(labels),
+                 range = c(0.4, length(labels) + 0.6), ticksuffix = "   "),
+    legend = list(orientation = "h", x = 0.5, xanchor = "center",
+                  y = -0.29, yanchor = "top"),
+    annotations = notes,
+    margin = list(b = 150)
+  )
 }

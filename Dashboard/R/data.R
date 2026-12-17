@@ -77,7 +77,7 @@ population_school <- read_excel("data/PopulationDevidedBySchool.xlsx", skip = 1)
   filter(Students > 0)
 
 # Wellbeing (x-axis)
-wellbeing_school <- read_excel("data/IEnjoyGoingToSchool.xlsx", skip = 1) |>
+IEnjoyGoingToSchool <- read_excel("data/IEnjoyGoingToSchool.xlsx", skip = 1) |>
   rename(School = 1, Education = 2) |>
   pivot_longer(-c(School, Education), names_to = "Year", values_to = "Wellbeing",
                values_drop_na = TRUE) |>
@@ -93,9 +93,33 @@ absence_school <- read_excel("data/AbsenceDevidedBySchool.xlsx", skip = 1) |>
          Absence = Absence * 100,
          id = paste(School, Education, sep = " – "))
 
-bubble_data <- wellbeing_school |>
+bubble_data <- IEnjoyGoingToSchool |>
   inner_join(absence_school,    by = c("id", "Year")) |>
   inner_join(population_school, by = c("id", "Year"))
 
+#Wellbeing
+wellbeing_school <- read_excel("data/Elevtrivsel.xlsx", skip = 1) |>
+  rename(School = 1, Education = 2, Year = 3, Region = 4,
+         `Academic well-being`  = 5,
+         `Social well-being`    = 6,
+         `Learning environment` = 7,
+         `Pressure and worries` = 8,
+         `Bullying`             = 9) |>
+  filter(!is.na(Year)) |>
+  select(-Region) |>
+  pivot_longer(-c(School, Education, Year), names_to = "Indicator", values_to = "Score") |>
+  filter(!is.na(Score)) |>
+  mutate(Year = as.integer(Year),
+         Indicator = factor(Indicator, levels = rev(c(
+           "Academic well-being", "Social well-being", "Learning environment",
+           "Pressure and worries", "Bullying"))),
+         id = paste(School, Education, sep = " – "))
 
+wellbeing_years <- sort(unique(wellbeing_school$Year))
+
+# Absence Grades
+absence_grades_df <- readxl::read_excel(
+  "data/Absence_and_Grades_Combined.xlsx",
+  sheet = "Combined_Data"
+)
 
