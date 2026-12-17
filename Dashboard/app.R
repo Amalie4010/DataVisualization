@@ -37,8 +37,11 @@ ui <- dashboardPage(
     tabItems(
       tabItem("grades",
         fluidRow(
-          box(width = 6, plotlyOutput("plot_grades_by_school")),
-          box(width = 6, plotlyOutput("plot_grades_by_education"))
+          box(width = 12, plotlyOutput("plot_grades_by_school"))
+        ),
+        fluidRow(
+          box(width = 8, plotlyOutput("plot_grades_combined")),
+          box(width = 4, plotlyOutput("plot_grades_by_education"))
         )
       ),
       tabItem("gender",
@@ -149,6 +152,11 @@ server <- function(input, output, session) {
   output$plot_grades_by_education <- renderPlotly({
     req(input$education)
     plot_grades_by_education(grades_education, input$education)
+  })
+  
+  output$plot_grades_combined <- renderPlotly({
+    req(input$education)
+    plot_grades_combined(grades_school, grades_education, input$education, input$education, input$school)
   })
   
   # Study course

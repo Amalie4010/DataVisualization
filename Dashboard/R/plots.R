@@ -6,22 +6,36 @@ library(htmlwidgets)
 plot_grades_by_school <- function(data, educations, school_ids = NULL) {
   d <- filter(data, Education %in% educations)
   
+  # Grey background lines (all schools), hidden from the legend
   p <- d |>
     group_by(id) |>
     plot_ly(x = ~Year, y = ~Grade, type = "scatter", mode = "lines",
-            color = I("grey70"), line = list(width = 1),
-            hoverinfo = "text", text = ~id)
+            color = I("grey80"), line = list(width = 1),
+            hoverinfo = "text", text = ~id,
+            showlegend = FALSE)
   
-  red <- filter(d, id %in% school_ids)
-  if (nrow(red) > 0) {
+  chosen <- filter(d, id %in% school_ids)
+  n <- n_distinct(chosen$id)
+  
+  if (n > 0) {
     p <- p |>
-      add_trace(data = group_by(red, id),
-                x = ~Year, y = ~Grade, type = "scatter", mode = "lines",
-                color = I("red"), line = list(width = 3),
-                hoverinfo = "text", text = ~id, inherit = FALSE)
+      add_trace(data = chosen, x = ~Year, y = ~Grade,
+                type = "scatter", mode = "lines",
+                color = ~factor(id),
+                colors = magma(n, begin = 0.15, end = 0.85),
+                line = list(width = 3),
+                hoverinfo = "text", text = ~id,
+                showlegend = TRUE, inherit = FALSE)
   }
   
-  p |> layout(showlegend = FALSE, title = "Grade average by school")
+  p |> layout(
+    title = "Grade average by school",
+    showlegend = n > 0,
+    legend = list(orientation = "h",
+                  x = 0.5, xanchor = "center",
+                  y = -0.2, yanchor = "top"),
+    margin = list(b = 90)
+  )
 }
 
 plot_grades_by_education <- function(data, highlight_educations = NULL) {
@@ -30,19 +44,79 @@ plot_grades_by_education <- function(data, highlight_educations = NULL) {
   p <- d |>
     group_by(Education) |>
     plot_ly(x = ~Year, y = ~Grade, type = "scatter", mode = "lines",
-            color = I("grey70"), line = list(width = 1),
-            hoverinfo = "text", text = ~Education)
+            color = I("grey80"), line = list(width = 1),
+            hoverinfo = "text", text = ~Education, 
+            showlegend = FALSE)
   
-  red <- filter(data, Education %in% highlight_educations)
-  if (nrow(red) > 0) {
+  chosen <- filter(d, Education %in% highlight_educations)
+  n <- n_distinct(chosen$Education)
+  
+  if (n > 0) {
     p <- p |>
-      add_trace(data = group_by(red, Education),
-                x = ~Year, y = ~Grade, type = "scatter", mode = "lines",
-                color = I("red"), line = list(width = 3),
-                hoverinfo = "text", text = ~Education, inherit = FALSE)
+      add_trace(data = chosen, x = ~Year, y = ~Grade,
+                type = "scatter", mode = "lines",
+                color = ~factor(Education),
+                colors = magma(n, begin = 0.15, end = 0.85),
+                line = list(width = 3),
+                hoverinfo = "text", text = ~Education,
+                showlegend = TRUE, inherit = FALSE)
   }
   
-  p |> layout(showlegend = FALSE, title = "Grade average by education")
+  p |> layout(
+    title = "Grade average by education",
+    showlegend = n > 0, 
+    legend = list(orientation = "h",
+                  x = 0.5, xanchor = "center",
+                  y = -0.2, yanchor = "top"),
+    margin = list(b = 90)
+    )
+}
+
+plot_grades_combined <- function(school_data, education_data, educations, highlight_educations = NULL, school_ids = NULL) {
+  schools <- filter(school_data, Education %in% educations)
+  edu     <- filter(education_data, Education %in% educations)
+
+  p <- schools |>
+    group_by(id) |>
+    plot_ly(x = ~Year, y = ~Grade, type = "scatter", mode = "lines",
+            color = I("grey80"), line = list(width = 1),
+            hoverinfo = "text", text = ~id,
+            showlegend = FALSE)
+  
+  picked <- filter(schools, id %in% school_ids)
+  if (nrow(picked) > 0) {
+    p <- p |>
+      add_trace(data = group_by(picked, id),
+                x = ~Year, y = ~Grade,
+                type = "scatter", mode = "lines",
+                color = I("grey25"), line = list(width = 2.5),
+                name = ~id,
+                hoverinfo = "text", text = ~id,
+                showlegend = TRUE, inherit = FALSE)
+  }
+  
+  chosen <- filter(edu, Education %in% highlight_educations)
+  n <- n_distinct(chosen$Education)
+  
+  if (n > 0) {
+    p <- p |>
+      add_trace(data = chosen, x = ~Year, y = ~Grade,
+                type = "scatter", mode = "lines",
+                color = ~factor(Education),
+                colors = magma(n, begin = 0.15, end = 0.85),
+                line = list(width = 4),
+                hoverinfo = "text", text = ~Education,
+                showlegend = TRUE, inherit = FALSE)
+  }
+  
+  p |> layout(
+    title = "Grade average by school and education",
+    showlegend = n > 0 || nrow(picked) > 0,
+    legend = list(orientation = "h",
+                  x = 0.5, xanchor = "center",
+                  y = -0.2, yanchor = "top"),
+    margin = list(b = 90)
+  )
 }
 
 # Study course
