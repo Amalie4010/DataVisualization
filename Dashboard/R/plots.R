@@ -209,3 +209,42 @@ plot_dropout_development <- function(data, educations, year = NULL) {
       margin = list(b = 120)
     )
 }
+
+# Animation
+plot_wellbeing_absence <- function(data, educations, school_ids = NULL) {
+  
+  d <- data |>
+    filter(Education %in% educations) |>
+    mutate(
+      Hover = paste0(id,
+                     "<br>Wellbeing: ", round(Wellbeing, 2),
+                     "<br>Absence: ", round(Absence, 1), "%",
+                     "<br>Students: ", Students),
+      Highlight = id %in% school_ids,
+      LineColor = ifelse(Highlight, "red", "black"),
+      LineWidth = ifelse(Highlight, 3, 1)
+    )
+  
+  plot_ly(
+    d,
+    x = ~Wellbeing,
+    y = ~Absence,
+    size = ~Students,
+    color = ~Education,
+    text = ~Hover,
+    frame = ~Year,
+    ids = ~id,
+    hoverinfo = "text",
+    type = "scatter",
+    mode = "markers",
+    sizes = c(10, 1200),
+    marker = list(opacity = 0.6, sizemode = "area", line = list(color = ~LineColor, width = ~LineWidth))
+  ) |>
+    layout(
+      title = "Wellbeing and absence",
+      xaxis = list(title = "Wellbeing"),
+      yaxis = list(title = "Absence (%)")
+     ) |>
+    animation_opts(frame = 800, transition = 400, redraw = FALSE) |>
+    animation_slider(currentvalue = list(prefix = "Year: "))
+}

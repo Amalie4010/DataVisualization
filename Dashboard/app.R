@@ -10,7 +10,8 @@ ui <- dashboardPage(
       menuItem("Grades", tabName = "grades", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Gender", tabName = "gender", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Study Course", tabName = "study_course", icon = icon("chart-bar"), selected = TRUE),
-      menuItem("Dropout", tabName = "dropout", icon = icon("chart-bar"), selected = TRUE)
+      menuItem("Dropout", tabName = "dropout", icon = icon("chart-bar"), selected = TRUE),
+      menuItem("Animation", tabName = "Animation", icon = icon("chart-bar"), selected = TRUE)
       
     ),
     selectizeInput(
@@ -67,6 +68,11 @@ ui <- dashboardPage(
                         selected = tail(dropout_years, 1)),
             box(width = 6, plotlyOutput("plot_dropout_heatmap")),
             box(width = 6, plotlyOutput("plot_dropout_development"))
+          )
+        ),
+        tabItem("Animation",
+          fluidRow(
+            box(width = 12, plotlyOutput("plot_wellbeing_absence"))
           )
         )
       )
@@ -136,6 +142,12 @@ server <- function(input, output, session) {
   output$plot_dropout_development <- renderPlotly({
     req(input$education)
     plot_dropout_development(dropout_education, input$education, input$school_year)
+  })
+  
+  # Animation
+  output$plot_wellbeing_absence <- renderPlotly({
+    req(input$education)
+    plot_wellbeing_absence(bubble_data, input$education, input$school)
   })
 }
 
