@@ -275,7 +275,7 @@ plot_dropout_heatmap <- function(data, school_year, educations) {
       title = paste("Dropouts per month, school year", school_year),
       xaxis = list(title = "", tickangle = -45),
       yaxis = list(title = ""),
-      margin = list(l = 200, r = 90)
+      margin = list(l = 30, r = 70)
     )
 }
 
