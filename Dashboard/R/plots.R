@@ -292,34 +292,33 @@ plot_dropout_heatmap <- function(data, school_year, educations) {
     )
 }
 
-plot_dropout_development <- function(data, educations, year = NULL) {
+plot_dropout_development <- function(data, educations, year = NULL, percent = FALSE) {
   d <- data |>
     filter(Education %in% educations) |>
-    group_by(Education, SchoolYear) |>
-    summarise(Dropouts = sum(Dropouts), .groups = "drop")
+    mutate(Value = if (percent) Percent else Dropouts) |>
+    filter(!is.na(Value))
   
-  lines <- list(
-    list(type = "line", xref = "paper", x0 = 0, x1 = 1, y0 = 50, y1 = 50,
-         line = list(dash = "dash", color = "#B3B3B3", width = 1))
-  )
+  lines <- list()
   if (!is.null(year)) {
-    lines <- c(lines, list(
+    lines <- list(
       list(type = "line", yref = "paper", x0 = year, x1 = year, y0 = 0, y1 = 1,
            line = list(color = "#B3B3B3", width = 1))
-    ))
+    )
   }
   
   plot_ly(
     d,
-    x = ~SchoolYear, y = ~Dropouts, color = ~Education,
+    x = ~SchoolYear, y = ~Value, color = ~Education,
     type = "scatter", mode = "lines+markers",
     hoverinfo = "text",
-    hovertext = ~paste0(Education, " ", SchoolYear, ": ", Dropouts)
+    hovertext = ~paste0(Education, " ", SchoolYear, ": ",
+                        if (percent) paste0(round(Percent, 2), "% (", Dropouts, " of ", Students, " students)")
+                        else Dropouts)
   ) |>
     layout(
-      title = "Dropouts per school year",
+      title = if (percent) "Share of students who dropped out" else "Dropouts per school year",
       xaxis = list(title = "", tickangle = -45),
-      yaxis = list(title = ""),
+      yaxis = list(title = "", ticksuffix = if (percent) "%" else ""),
       shapes = lines,
       legend = list(orientation = "h", x = 0.5, xanchor = "center",
                     y = -0.35, yanchor = "top"),

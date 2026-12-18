@@ -69,6 +69,18 @@ dropout_education <- read_excel("data/DropoutsDividedByEducation.xlsx", skip = 1
 
 dropout_years <- sort(unique(dropout_education$SchoolYear))
 
+population_education <- population_school |>
+  group_by(Education, Year) |>
+  summarise(Students = sum(Students), .groups = "drop")
+
+dropout_yearly <- dropout_education |>
+  group_by(Education, SchoolYear) |>
+  summarise(Dropouts = sum(Dropouts), .groups = "drop") |>
+  mutate(Education = as.character(Education),
+         Year = as.integer(str_sub(SchoolYear, 1, 4))) |>   # "2023/2024" becomes 2023
+  left_join(population_education, by = c("Education", "Year")) |>
+  mutate(Percent = Dropouts / Students * 100)
+
 # Animation
 # Bubble size: students per school, education and year
 population_school <- read_excel("data/PopulationDevidedBySchool.xlsx", skip = 1) |>

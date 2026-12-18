@@ -78,7 +78,6 @@ ui <- dashboardPage(
           )
         ),
         tabItem("dropout",
-                
           fluidRow(
             box(width = 12,
               column(width = 12,
@@ -90,12 +89,21 @@ ui <- dashboardPage(
                        animate  = animationOptions(interval = 1000, loop = FALSE),
                        width    = "100%",
                        grid     = TRUE
-                     )),
+                     ))
             )
           ),
           fluidRow(
-            box(width = 6, plotlyOutput("plot_dropout_heatmap")),
-            box(width = 6, plotlyOutput("plot_dropout_development"))
+            box(width = 7, plotlyOutput("plot_dropout_heatmap")),
+            box(
+              width = 5,
+              plotlyOutput("plot_dropout_development"),
+              column(width = 12,
+                radioButtons("dropout_unit", NULL,
+                  choices = c("Number of dropouts" = "count", "Percentage of students" = "percent"), 
+                  inline = TRUE
+                )
+              )
+            )
           ),
           fluidRow(
                 box(width = 6, img(src = "Nautolus.png", width = "100%"))
@@ -233,7 +241,8 @@ server <- function(input, output, session) {
   
   output$plot_dropout_development <- renderPlotly({
     req(input$education)
-    plot_dropout_development(dropout_education, input$education, input$school_year)
+    plot_dropout_development(dropout_yearly, input$education, input$school_year,
+                             input$dropout_unit == "percent")
   })
   
 
