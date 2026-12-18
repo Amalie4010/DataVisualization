@@ -378,7 +378,7 @@ plot_wellbeing_absence <- function(data, educations, school_ids = NULL, region_i
     ) |>
     layout(
       title = "Wellbeing and absence",
-      xaxis = list(title = "Wellbeing", range = x_range),
+      xaxis = list(title = "I enjoy going to school (1-5)", range = x_range),
       yaxis = list(title = "Absence (%)", range = range(d$Absence, na.rm = TRUE))
     ) |>
     animation_opts(frame = 800, transition = 400, redraw = FALSE) |>
