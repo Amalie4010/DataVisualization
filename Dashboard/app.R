@@ -12,6 +12,7 @@ ui <- dashboardPage(
       menuItem("Gender", tabName = "gender", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Study Course", tabName = "study_course", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Dropout", tabName = "dropout", icon = icon("chart-bar"), selected = TRUE),
+      menuItem("Animation", tabName = "Animation", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Well-being", tabName = "wellbeing", icon = icon("face-smile")),
       menuItem("Absence & Grades Combined", tabName = "absence_grades", icon = icon("chart-line")),
       menuItem("Completion", tabName = "completion", icon = icon("graduation-cap"))
@@ -36,8 +37,11 @@ ui <- dashboardPage(
     tabItems(
       tabItem("grades",
         fluidRow(
-          box(width = 6, plotlyOutput("plot_grades_by_school")),
-          box(width = 6, plotlyOutput("plot_grades_by_education"))
+          box(width = 12, plotlyOutput("plot_grades_by_school"))
+        ),
+        fluidRow(
+          box(width = 8, plotlyOutput("plot_grades_combined")),
+          box(width = 4, plotlyOutput("plot_grades_by_education"))
         )
       ),
       tabItem("gender",
@@ -72,42 +76,46 @@ ui <- dashboardPage(
             box(width = 6, plotlyOutput("plot_dropout_development"))
           )
         ),
-      tabItem("wellbeing",
-              fluidRow(
-                selectInput("wellbeing_year", "Year:",
-                            choices  = wellbeing_years,
-                            selected = tail(wellbeing_years, 1)),
-                box(width = 12, plotlyOutput("plot_wellbeing_by_school", height = "600px"))
-              )
-      ),
-      tabItem(
-        tabName = "absence_grades",
-        fluidRow(
-          box(
-            width = 12,
-            plotlyOutput("plot_absence_grades", height = "460px")
+        tabItem("Animation",
+          fluidRow(
+            box(width = 12, plotlyOutput("plot_wellbeing_absence"))
           )
         ),
-        fluidRow(
-          box(width = 6, plotlyOutput("plot_absence_grades_2022", height = "300px")),
-          box(width = 6, plotlyOutput("plot_absence_grades_2023", height = "300px"))
+        tabItem("wellbeing",
+          fluidRow(
+            selectInput("wellbeing_year", "Year:",
+                        choices  = wellbeing_years,
+                        selected = tail(wellbeing_years, 1)),
+            box(width = 12, plotlyOutput("plot_wellbeing_by_school", height = "600px"))
+          )
         ),
-        fluidRow(
-          box(width = 6, plotlyOutput("plot_absence_grades_2024", height = "300px")),
-          box(width = 6, plotlyOutput("plot_absence_grades_2025", height = "300px"))
-        )
-      ),
-      tabItem(
-        tabName = "completion",
-        fluidRow(
-          box(
-            width = 12,
-            plotlyOutput("plot_completion", height = "650px")
+        tabItem(
+          tabName = "absence_grades",
+          fluidRow(
+            box(
+              width = 12,
+              plotlyOutput("plot_absence_grades", height = "460px")
+            )
+          ),
+          fluidRow(
+            box(width = 6, plotlyOutput("plot_absence_grades_2022", height = "300px")),
+            box(width = 6, plotlyOutput("plot_absence_grades_2023", height = "300px"))
+          ),
+          fluidRow(
+            box(width = 6, plotlyOutput("plot_absence_grades_2024", height = "300px")),
+            box(width = 6, plotlyOutput("plot_absence_grades_2025", height = "300px"))
+          )
+        ),
+        tabItem(
+          tabName = "completion",
+          fluidRow(
+            box(
+              width = 12,
+              plotlyOutput("plot_completion", height = "650px")
+            )
           )
         )
       )
-      )
-      
     )
   )
 
@@ -146,6 +154,11 @@ server <- function(input, output, session) {
     plot_grades_by_education(grades_education, input$education)
   })
   
+  output$plot_grades_combined <- renderPlotly({
+    req(input$education)
+    plot_grades_combined(grades_school, grades_education, input$education, input$education, input$school)
+  })
+  
   # Study course
   output$plot_students_by_course <- renderPlotly({
     req(input$education)
@@ -176,6 +189,13 @@ server <- function(input, output, session) {
     plot_dropout_development(dropout_education, input$education, input$school_year)
   })
   
+
+  # Animation
+  output$plot_wellbeing_absence <- renderPlotly({
+    req(input$education)
+    plot_wellbeing_absence(bubble_data, input$education, input$school)
+  })
+
   #Well being
   output$plot_wellbeing_by_school <- renderPlotly({
     req(input$education, input$wellbeing_year)
@@ -215,7 +235,6 @@ server <- function(input, output, session) {
     req(input$education)
     plot_completion(completion_df, input$education)
   })
-  
 }
 
 

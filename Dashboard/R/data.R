@@ -1,5 +1,8 @@
 library(tidyverse)
 library(readxl)
+library(dplyr)
+library(tidyr)
+library(stringr)
 
 # Grades over time
 grades_education <- read_excel("data/GradesDividedByEducation.xlsx", skip = 1) |>
@@ -59,6 +62,40 @@ dropout_education <- read_excel("data/DropoutsDividedByEducation.xlsx", skip = 1
          Education = fct_reorder(Education, Dropouts, sum))   # most dropouts at the top
 
 dropout_years <- sort(unique(dropout_education$SchoolYear))
+
+# Animation
+# Bubble size: students per school, education and year
+population_school <- read_excel("data/PopulationDevidedBySchool.xlsx", skip = 1) |>
+  rename(School = 1, Education = 2, GradeLevel = 3) |>
+  fill(School, Education) |>
+  pivot_longer(-c(School, Education, GradeLevel),
+               names_to = "Year", values_to = "Students") |>
+  mutate(Year = as.integer(Year),
+         id = paste(School, Education, sep = " – "))|>
+  group_by(School, Education, id, Year) |>
+  summarise(Students = sum(Students, na.rm = TRUE), .groups = "drop") |>
+  filter(Students > 0)
+
+# Wellbeing (x-axis)
+IEnjoyGoingToSchool <- read_excel("data/IEnjoyGoingToSchool.xlsx", skip = 1) |>
+  rename(School = 1, Education = 2) |>
+  pivot_longer(-c(School, Education), names_to = "Year", values_to = "Wellbeing",
+               values_drop_na = TRUE) |>
+  mutate(Year = as.integer(Year),
+         id = paste(School, Education, sep = " – "))
+
+# Absence (y-axis); "2021/2022" becomes 2021
+absence_school <- read_excel("data/AbsenceDevidedBySchool.xlsx", skip = 1) |>
+  rename(School = 1, Education = 2) |>
+  pivot_longer(-c(School, Education), names_to = "SchoolYear", values_to = "Absence",
+               values_drop_na = TRUE) |>
+  mutate(Year = as.integer(str_sub(SchoolYear, 1, 4)),
+         Absence = Absence * 100,
+         id = paste(School, Education, sep = " – "))
+
+bubble_data <- IEnjoyGoingToSchool |>
+  inner_join(absence_school,    by = c("id", "Year")) |>
+  inner_join(population_school, by = c("id", "Year"))
 
 #Wellbeing
 wellbeing_school <- read_excel("data/Elevtrivsel.xlsx", skip = 1) |>
