@@ -238,32 +238,45 @@ plot_gender_development <- function(data, educations, year = NULL) {
 
 # dropout
 plot_dropout_heatmap <- function(data, school_year, educations) {
-  d <- data |>
+  
+  pct_data <- data |>
+    group_by(SchoolYear, Education) |>
+    mutate(
+      Total   = sum(Dropouts, na.rm = TRUE),
+      Percent = ifelse(Total > 0, 100 * Dropouts / Total, NA_real_)
+    ) |>
+    ungroup()
+  
+  # Color scale is capped here; values above it get the darkest color
+  max_color <- 40
+  
+  d <- pct_data |>
     filter(SchoolYear == school_year, Education %in% educations) |>
     droplevels()
   
-  max_val <- max(data$Dropouts, na.rm = TRUE)
   magma_rev <- substr(viridisLite::magma(9, direction = -1), 1, 7)
   magma_scale <- lapply(seq_along(magma_rev), function(i) {
     list((i - 1) / (length(magma_rev) - 1), magma_rev[i])
   })
-  ticks <- c(0, 50, 250, 500, 1000, 1500)
-  ticks <- ticks[ticks <= max_val]
   
   d |>
     plot_ly(
       x = ~Month, y = ~Education,
-      z = ~sqrt(Dropouts),
-      text = ~Dropouts,
+      z = ~Percent,
+      customdata = ~Dropouts,
       type = "heatmap",
       colorscale = magma_scale,
-      zmin = 0, zmax = sqrt(max_val),
+      zmin = 0, zmax = max_color,
       xgap = 1, ygap = 1,
-      hovertemplate = "%{y}<br>%{x}: %{text} dropouts<extra></extra>",
+      hovertemplate = paste0(
+        "%{y}<br>%{x}: %{z:.1f}% of the year's dropouts",
+        " (%{customdata} students)<extra></extra>"
+      ),
       colorbar = list(
-        title = "Number of<br>dropouts",
-        tickvals = sqrt(ticks),
-        ticktext = ticks,
+        title = "Share of<br>yearly dropouts",
+        ticksuffix = "%",
+        tickvals = seq(0, max_color, by = 10),
+        ticktext = c(seq(0, max_color - 10, by = 10), paste0(max_color, "+")),
         len = 0.9,
         lenmode = "fraction",
         thickness = 18,
@@ -272,7 +285,7 @@ plot_dropout_heatmap <- function(data, school_year, educations) {
       )
     ) |>
     layout(
-      title = paste("Dropouts per month, school year", school_year),
+      title = paste("Share of yearly dropouts per month, school year", school_year),
       xaxis = list(title = "", tickangle = -45),
       yaxis = list(title = ""),
       margin = list(l = 30, r = 70)
@@ -316,9 +329,6 @@ plot_dropout_development <- function(data, educations, year = NULL) {
 
 
 # Animation
-library(dplyr)
-library(plotly)
-
 plot_wellbeing_absence <- function(data, educations, school_ids = NULL, region_ids = NULL) {
   
   d <- data |>
@@ -426,7 +436,7 @@ plot_absence_vs_grades <- function(data, educations, school_ids = NULL, year = N
               color = I("#111111"), line = list(color = "#111111", width = 2),
               inherit = FALSE)
   
-  red <- dplyr::filter(d, id %in% school_ids)
+  red <- filter(d, id %in% school_ids)
   if (nrow(red) > 0) {
     p <- p |>
       add_trace(data = red, x = ~AbsencePct, y = ~AvgGrade,
