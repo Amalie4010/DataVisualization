@@ -1,6 +1,7 @@
 library(ggplot2)
 library(plotly)
 library(htmlwidgets)
+library(viridisLite)
 
 # Grades over time
 plot_grades_by_school <- function(data, educations, school_ids = NULL) {
@@ -22,7 +23,7 @@ plot_grades_by_school <- function(data, educations, school_ids = NULL) {
       add_trace(data = chosen, x = ~Year, y = ~Grade,
                 type = "scatter", mode = "lines",
                 color = ~factor(id),
-                colors = magma(n, begin = 0.15, end = 0.85),
+                colors = viridisLite::magma(n, begin = 0.15, end = 0.85),
                 line = list(width = 3),
                 hoverinfo = "text", text = ~id,
                 showlegend = TRUE, inherit = FALSE)
@@ -56,7 +57,7 @@ plot_grades_by_education <- function(data, highlight_educations = NULL) {
       add_trace(data = chosen, x = ~Year, y = ~Grade,
                 type = "scatter", mode = "lines",
                 color = ~factor(Education),
-                colors = magma(n, begin = 0.15, end = 0.85),
+                colors = viridisLite::magma(n, begin = 0.15, end = 0.85),
                 line = list(width = 3),
                 hoverinfo = "text", text = ~Education,
                 showlegend = TRUE, inherit = FALSE)
