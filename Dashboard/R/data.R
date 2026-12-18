@@ -53,33 +53,6 @@ gender_education <- read_excel("data/Genders_and_Education.xlsx", skip = 1) |>
     Plot_value = ifelse(Gender == "Women", -Percent, Percent)
   )
 
-# Dropout
-month_levels <- c("August", "September", "October", "November", "December","January", "February", "March", "April", "May", "June")
-
-dropout_education <- read_excel("data/DropoutsDividedByEducation.xlsx", skip = 1) |>
-  rename(Education = 1, Month = 2) |>
-  fill(Education) |>                        # education is only written on the first row of each group
-  filter(Month %in% month_levels) |>        # drops empty rows (and July, if it exists)
-  pivot_longer(-c(Education, Month), names_to = "SchoolYear", values_to = "Dropouts") |>
-  mutate(Dropouts = replace_na(Dropouts, 0)) |>   # empty cells mean no dropouts
-  complete(Education, Month = month_levels, SchoolYear,
-           fill = list(Dropouts = 0)) |>    # makes sure every cell exists, so there are no holes
-  mutate(Month = factor(Month, levels = month_levels),
-         Education = fct_reorder(Education, Dropouts, sum))   # most dropouts at the top
-
-dropout_years <- sort(unique(dropout_education$SchoolYear))
-
-population_education <- population_school |>
-  group_by(Education, Year) |>
-  summarise(Students = sum(Students), .groups = "drop")
-
-dropout_yearly <- dropout_education |>
-  group_by(Education, SchoolYear) |>
-  summarise(Dropouts = sum(Dropouts), .groups = "drop") |>
-  mutate(Education = as.character(Education),
-         Year = as.integer(str_sub(SchoolYear, 1, 4))) |>   # "2023/2024" becomes 2023
-  left_join(population_education, by = c("Education", "Year")) |>
-  mutate(Percent = Dropouts / Students * 100)
 
 # Animation
 # Bubble size: students per school, education and year
@@ -114,6 +87,35 @@ absence_school <- read_excel("data/AbsenceDevidedBySchool.xlsx", skip = 1) |>
 bubble_data <- IEnjoyGoingToSchool |>
   inner_join(absence_school,    by = c("id", "Year")) |>
   inner_join(population_school, by = c("id", "Year"))
+
+# Dropout
+month_levels <- c("August", "September", "October", "November", "December","January", "February", "March", "April", "May", "June")
+
+dropout_education <- read_excel("data/DropoutsDividedByEducation.xlsx", skip = 1) |>
+  rename(Education = 1, Month = 2) |>
+  fill(Education) |>                        # education is only written on the first row of each group
+  filter(Month %in% month_levels) |>        # drops empty rows (and July, if it exists)
+  pivot_longer(-c(Education, Month), names_to = "SchoolYear", values_to = "Dropouts") |>
+  mutate(Dropouts = replace_na(Dropouts, 0)) |>   # empty cells mean no dropouts
+  complete(Education, Month = month_levels, SchoolYear,
+           fill = list(Dropouts = 0)) |>    # makes sure every cell exists, so there are no holes
+  mutate(Month = factor(Month, levels = month_levels),
+         Education = fct_reorder(Education, Dropouts, sum))   # most dropouts at the top
+
+dropout_years <- sort(unique(dropout_education$SchoolYear))
+
+population_education <- population_school |>
+  group_by(Education, Year) |>
+  summarise(Students = sum(Students), .groups = "drop")
+
+dropout_yearly <- dropout_education |>
+  group_by(Education, SchoolYear) |>
+  summarise(Dropouts = sum(Dropouts), .groups = "drop") |>
+  mutate(Education = as.character(Education),
+         Year = as.integer(str_sub(SchoolYear, 1, 4))) |>   # "2023/2024" becomes 2023
+  left_join(population_education, by = c("Education", "Year")) |>
+  mutate(Percent = Dropouts / Students * 100)
+
 
 #Wellbeing
 wellbeing_school <- read_excel("data/Elevtrivsel.xlsx", skip = 1) |>
