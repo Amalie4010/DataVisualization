@@ -316,6 +316,9 @@ plot_dropout_development <- function(data, educations, year = NULL) {
 
 
 # Animation
+library(dplyr)
+library(plotly)
+
 plot_wellbeing_absence <- function(data, educations, school_ids = NULL, region_ids = NULL) {
   
   d <- data |>
@@ -331,26 +334,53 @@ plot_wellbeing_absence <- function(data, educations, school_ids = NULL, region_i
     )
   d <- filter(d, id %in% region_ids)
   
-  plot_ly(
-    d,
-    x = ~Wellbeing,
-    y = ~Absence,
-    size = ~Students,
-    color = ~Education,
-    text = ~Hover,
-    frame = ~Year,
-    ids = ~id,
-    hoverinfo = "text",
-    type = "scatter",
-    mode = "markers",
-    sizes = c(10, 1200),
-    marker = list(opacity = 0.6, sizemode = "area", line = list(color = ~LineColor, width = ~LineWidth))
-  ) |>
+  x_range <- range(d$Wellbeing, na.rm = TRUE)
+  xs <- seq(x_range[1], x_range[2], length.out = 50)
+  
+  trend <- d |>
+    group_by(Year) |>
+    filter(n() >= 2, n_distinct(Wellbeing) >= 2) |>
+    group_modify(~ {
+      fit <- lm(Absence ~ Wellbeing, data = .x, weights = Students)
+      tibble(Wellbeing = xs,
+             Absence   = predict(fit, newdata = tibble(Wellbeing = xs)))
+    }) |>
+    ungroup()
+  
+  plot_ly() |>
+    add_trace(
+      data = d,
+      x = ~Wellbeing,
+      y = ~Absence,
+      size = ~Students,
+      color = ~Education,
+      text = ~Hover,
+      frame = ~Year,
+      ids = ~id,
+      hoverinfo = "text",
+      type = "scatter",
+      mode = "markers",
+      sizes = c(10, 1200),
+      marker = list(opacity = 0.6, sizemode = "area",
+                    line = list(color = ~LineColor, width = ~LineWidth))
+    ) |>
+    add_trace(
+      data = trend,
+      x = ~Wellbeing,
+      y = ~Absence,
+      frame = ~Year,
+      type = "scatter",
+      mode = "lines",
+      name = "Trend",
+      line = list(color = "black", width = 2),
+      hoverinfo = "none",
+      inherit = FALSE
+    ) |>
     layout(
       title = "Wellbeing and absence",
-      xaxis = list(title = "Wellbeing"),
-      yaxis = list(title = "Absence (%)")
-     ) |>
+      xaxis = list(title = "Wellbeing", range = x_range),
+      yaxis = list(title = "Absence (%)", range = range(d$Absence, na.rm = TRUE))
+    ) |>
     animation_opts(frame = 800, transition = 400, redraw = FALSE) |>
     animation_slider(currentvalue = list(prefix = "Year: "))
 }
@@ -366,12 +396,14 @@ edu_colors <- c(
   "Hf"  = "#fea973"
 )
 
-plot_absence_vs_grades <- function(data, educations, school_ids = NULL, year = NULL) {
-  d <- dplyr::filter(data, Education %in% educations)
+plot_absence_vs_grades <- function(data, educations, school_ids = NULL, year = NULL, region_ids = NULL) {
+  d <- filter(data, Education %in% educations)
+  d <- filter(d, id %in% region_ids)
   if (!is.null(year)) {
-    d <- dplyr::filter(d, Year == year)
+    d <- filter(d, Year == year)
   }
-  d <- dplyr::mutate(d, Education = factor(Education, levels = edu_levels))
+  d <- mutate(d, Education = factor(Education, levels = edu_levels))
+  
   
   if (nrow(d) < 2) {
     return(plot_ly() |> layout(title = paste("Absence % vs. Average Grade", if (!is.null(year)) paste0("(", year, ")"))))

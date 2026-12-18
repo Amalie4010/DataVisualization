@@ -4,7 +4,7 @@ library(plotly)
 
 
 ui <- dashboardPage(
-  dashboardHeader(title = "Grades"),
+  dashboardHeader(title = "School"),
   dashboardSidebar(
     sidebarMenu(
       id = "tabs",
@@ -12,7 +12,7 @@ ui <- dashboardPage(
       menuItem("Gender", tabName = "gender", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Study Course", tabName = "study_course", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Dropout", tabName = "dropout", icon = icon("chart-bar"), selected = TRUE),
-      menuItem("Animation", tabName = "Animation", icon = icon("chart-bar"), selected = TRUE),
+      menuItem("Wellbeing vs absense", tabName = "Animation", icon = icon("chart-bar"), selected = TRUE),
       menuItem("Well-being", tabName = "wellbeing", icon = icon("face-smile")),
       menuItem("Absence & Grades Combined", tabName = "absence_grades", icon = icon("chart-line")),
       menuItem("Completion", tabName = "completion", icon = icon("graduation-cap"))
@@ -23,15 +23,15 @@ ui <- dashboardPage(
       multiple = TRUE,
       options  = list(placeholder = "Type a school name...")
     ),
-    checkboxGroupInput("education", "Choose education:",
-                       choices = education_choices,
-                       selected = education_choices),
     selectizeInput(
       "study_courses", "Choose study cours:",
       choices  = NULL,
       multiple = TRUE,
       options  = list(placeholder = "Type a study course...")
     ),
+    checkboxGroupInput("education", "Choose education:",
+                       choices = education_choices,
+                       selected = education_choices),
     checkboxGroupInput("region", "Choose region:",
        choices  = region_choices,
        selected = region_choices)
@@ -77,11 +77,14 @@ ui <- dashboardPage(
                         selected = tail(dropout_years, 1)),
             box(width = 6, plotlyOutput("plot_dropout_heatmap")),
             box(width = 6, plotlyOutput("plot_dropout_development"))
+          ),
+          fluidRow(
+                box(width = 6, img(src = "Nautolus.png", width = "100%"))
           )
         ),
         tabItem("Animation",
           fluidRow(
-            box(width = 12, plotlyOutput("plot_wellbeing_absence"))
+            box(width = 12, plotlyOutput("plot_wellbeing_absence", height = "600px"))
           )
         ),
         tabItem("wellbeing",
@@ -139,6 +142,7 @@ server <- function(input, output, session) {
                          server = TRUE)
   }, ignoreNULL = FALSE)
   
+  # Translates region to school ids
   region_ids <- reactive({
     school_regions |>
       filter(Region %in% input$region) |>
@@ -230,28 +234,28 @@ server <- function(input, output, session) {
   # Absence Grades Scatterplot
   output$plot_absence_grades <- renderPlotly({
     req(input$education)
-    plot_absence_vs_grades(absence_grades_df, input$education, input$school)
+    plot_absence_vs_grades(absence_grades_df, input$education, input$school, region_ids = region_ids())
   })
   
   # Absence Grades Smaller Yearly Scatterplots
   output$plot_absence_grades_2022 <- renderPlotly({
     req(input$education)
-    plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2022)
+    plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2022, region_ids = region_ids())
   })
   
   output$plot_absence_grades_2023 <- renderPlotly({
     req(input$education)
-    plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2023)
+    plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2023, region_ids = region_ids())
   })
   
   output$plot_absence_grades_2024 <- renderPlotly({
     req(input$education)
-    plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2024)
+    plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2024, region_ids = region_ids())
   })
   
   output$plot_absence_grades_2025 <- renderPlotly({
     req(input$education)
-    plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2025)
+    plot_absence_vs_grades(absence_grades_df, input$education, input$school, year = 2025, region_ids = region_ids())
   })
   
   #Completion
