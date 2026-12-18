@@ -24,7 +24,7 @@ plot_grades_by_school <- function(data, educations, school_ids = NULL, region_id
       add_trace(data = chosen, x = ~Year, y = ~Grade,
                 type = "scatter", mode = "lines",
                 color = ~factor(id),
-                colors = magma(n, begin = 0.15, end = 0.85),
+                colors = viridisLite::magma(n, begin = 0.15, end = 0.85),
                 line = list(width = 3),
                 hoverinfo = "text", text = ~id,
                 showlegend = TRUE, inherit = FALSE)
@@ -58,7 +58,7 @@ plot_grades_by_education <- function(data, highlight_educations = NULL) {
       add_trace(data = chosen, x = ~Year, y = ~Grade,
                 type = "scatter", mode = "lines",
                 color = ~factor(Education),
-                colors = magma(n, begin = 0.15, end = 0.85),
+                colors = viridisLite::magma(n, begin = 0.15, end = 0.85),
                 line = list(width = 3),
                 hoverinfo = "text", text = ~Education,
                 showlegend = TRUE, inherit = FALSE)
@@ -235,21 +235,48 @@ plot_gender_development <- function(data, educations, year = NULL) {
     )
 }
 
+
 # dropout
 plot_dropout_heatmap <- function(data, school_year, educations) {
-  data |>
+  d <- data |>
     filter(SchoolYear == school_year, Education %in% educations) |>
-    droplevels() |>
-    plot_ly(x = ~Month, y = ~Education, z = ~Dropouts, type = "heatmap",
-            colorscale = "Magma", reversescale = TRUE,
-            zmin = 0, zmax = max(data$Dropouts),
-            xgap = 1, ygap = 1,
-            hovertemplate = "%{y}<br>%{x}: %{z} dropouts<extra></extra>",
-            colorbar = list(title = "Number of<br>dropouts")) |>
-    layout(title = paste("Dropouts per month, school year", school_year),
-           xaxis = list(title = "", tickangle = -45),
-           yaxis = list(title = ""),
-           margin = list(l = 200))
+    droplevels()
+  
+  max_val <- max(data$Dropouts, na.rm = TRUE)
+  magma_rev <- substr(viridisLite::magma(9, direction = -1), 1, 7)
+  magma_scale <- lapply(seq_along(magma_rev), function(i) {
+    list((i - 1) / (length(magma_rev) - 1), magma_rev[i])
+  })
+  ticks <- c(0, 50, 250, 500, 1000, 1500)
+  ticks <- ticks[ticks <= max_val]
+  
+  d |>
+    plot_ly(
+      x = ~Month, y = ~Education,
+      z = ~sqrt(Dropouts),
+      text = ~Dropouts,
+      type = "heatmap",
+      colorscale = magma_scale,
+      zmin = 0, zmax = sqrt(max_val),
+      xgap = 1, ygap = 1,
+      hovertemplate = "%{y}<br>%{x}: %{text} dropouts<extra></extra>",
+      colorbar = list(
+        title = "Number of<br>dropouts",
+        tickvals = sqrt(ticks),
+        ticktext = ticks,
+        len = 0.9,
+        lenmode = "fraction",
+        thickness = 18,
+        y = 0.5,
+        yanchor = "middle"
+      )
+    ) |>
+    layout(
+      title = paste("Dropouts per month, school year", school_year),
+      xaxis = list(title = "", tickangle = -45),
+      yaxis = list(title = ""),
+      margin = list(l = 200, r = 90)
+    )
 }
 
 plot_dropout_development <- function(data, educations, year = NULL) {
