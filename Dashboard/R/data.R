@@ -4,6 +4,12 @@ library(dplyr)
 library(tidyr)
 library(stringr)
 
+# Region
+school_regions <- read_excel("data/School_regions.xlsx") |>
+  mutate(id = paste(School, Education, sep = " – "))
+
+region_choices <- sort(unique(school_regions$Region))
+
 # Grades over time
 grades_education <- read_excel("data/GradesDividedByEducation.xlsx", skip = 1) |>
   rename(Education = 1) |>

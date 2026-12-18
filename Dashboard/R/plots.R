@@ -1,10 +1,12 @@
 library(ggplot2)
 library(plotly)
 library(htmlwidgets)
+library(viridisLite)
 
 # Grades over time
-plot_grades_by_school <- function(data, educations, school_ids = NULL) {
+plot_grades_by_school <- function(data, educations, school_ids = NULL, region_ids = NULL) {
   d <- filter(data, Education %in% educations)
+  d <- filter(d, id %in% region_ids)
   
   # Grey background lines (all schools), hidden from the legend
   p <- d |>
@@ -72,8 +74,9 @@ plot_grades_by_education <- function(data, highlight_educations = NULL) {
     )
 }
 
-plot_grades_combined <- function(school_data, education_data, educations, highlight_educations = NULL, school_ids = NULL) {
+plot_grades_combined <- function(school_data, education_data, educations, highlight_educations = NULL, school_ids = NULL, region_ids = NULL) {
   schools <- filter(school_data, Education %in% educations)
+  schools <- filter(schools, id %in% region_ids)
   edu     <- filter(education_data, Education %in% educations)
 
   p <- schools |>
@@ -286,7 +289,7 @@ plot_dropout_development <- function(data, educations, year = NULL) {
 
 
 # Animation
-plot_wellbeing_absence <- function(data, educations, school_ids = NULL) {
+plot_wellbeing_absence <- function(data, educations, school_ids = NULL, region_ids = NULL) {
   
   d <- data |>
     filter(Education %in% educations) |>
@@ -299,6 +302,7 @@ plot_wellbeing_absence <- function(data, educations, school_ids = NULL) {
       LineColor = ifelse(Highlight, "red", "black"),
       LineWidth = ifelse(Highlight, 3, 1)
     )
+  d <- filter(d, id %in% region_ids)
   
   plot_ly(
     d,

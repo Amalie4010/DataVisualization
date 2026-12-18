@@ -31,7 +31,10 @@ ui <- dashboardPage(
       choices  = NULL,
       multiple = TRUE,
       options  = list(placeholder = "Type a study course...")
-    )
+    ),
+    checkboxGroupInput("region", "Choose region:",
+       choices  = region_choices,
+       selected = region_choices)
   ),
   dashboardBody(
     tabItems(
@@ -121,6 +124,27 @@ ui <- dashboardPage(
 
 
 server <- function(input, output, session) {
+  # The region selector
+  selected_region <- debounce(reactive(input$region), 500)
+  
+  observeEvent(input$region, {
+    ids <- school_regions |>
+      filter(Region %in% input$region) |>
+      pull(id) |>
+      unique() |>
+      sort()
+    
+    updateSelectizeInput(session, "school", choices = ids,
+                         selected = intersect(input$region, ids),
+                         server = TRUE)
+  }, ignoreNULL = FALSE)
+  
+  region_ids <- reactive({
+    school_regions |>
+      filter(Region %in% input$region) |>
+      pull(id)
+  })
+  
   # The education selector
   selected_education <- debounce(reactive(input$education), 500)
   
@@ -146,7 +170,7 @@ server <- function(input, output, session) {
   # Grades over time
   output$plot_grades_by_school <- renderPlotly({
     req(input$education)
-    plot_grades_by_school(grades_school, input$education, input$school)
+    plot_grades_by_school(grades_school, input$education, input$school, region_ids = region_ids())
   })
   
   output$plot_grades_by_education <- renderPlotly({
@@ -156,7 +180,7 @@ server <- function(input, output, session) {
   
   output$plot_grades_combined <- renderPlotly({
     req(input$education)
-    plot_grades_combined(grades_school, grades_education, input$education, input$education, input$school)
+    plot_grades_combined(grades_school, grades_education, input$education, input$education, input$school, region_ids = region_ids())
   })
   
   # Study course
@@ -193,7 +217,7 @@ server <- function(input, output, session) {
   # Animation
   output$plot_wellbeing_absence <- renderPlotly({
     req(input$education)
-    plot_wellbeing_absence(bubble_data, input$education, input$school)
+    plot_wellbeing_absence(bubble_data, input$education, input$school, region_ids = region_ids())
   })
 
   #Well being
