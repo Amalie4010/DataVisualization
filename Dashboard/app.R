@@ -1,7 +1,7 @@
 library(shiny)
 library(shinydashboard)
 library(plotly)
-
+library(shinyWidgets)
 
 ui <- dashboardPage(
   dashboardHeader(title = "School"),
@@ -49,11 +49,18 @@ ui <- dashboardPage(
       ),
       tabItem("gender",
               fluidRow(
+                box(width = 12,
                 column(width = 12,
-                       selectInput("gender_year", "Year:",
-                                   choices = sort(unique(gender_education$Year), decreasing = TRUE),
-                                   selected = max(gender_education$Year),
-                                   width = "200px"))
+                       sliderTextInput(
+                         inputId  = "gender_year",
+                         label    = "School year:",
+                         choices  = sort(unique(gender_education$Year)),
+                         selected = max(gender_education$Year),
+                         animate  = animationOptions(interval = 1000, loop = FALSE),
+                         width    = "100%",
+                         grid     = TRUE
+                       ))
+                )
               ),
               fluidRow(
                 box(width = 6, plotlyOutput("plot_gender_by_education")),
@@ -71,10 +78,22 @@ ui <- dashboardPage(
           )
         ),
         tabItem("dropout",
+                
           fluidRow(
-            selectInput("school_year", "School year:",
-                        choices  = dropout_years,
-                        selected = tail(dropout_years, 1)),
+            box(width = 12,
+              column(width = 12,
+                     sliderTextInput(
+                       inputId  = "school_year",
+                       label    = "School year:",
+                       choices  = dropout_years,
+                       selected = tail(dropout_years, 1),
+                       animate  = animationOptions(interval = 1000, loop = FALSE),
+                       width    = "100%",
+                       grid     = TRUE
+                     )),
+            )
+          ),
+          fluidRow(
             box(width = 6, plotlyOutput("plot_dropout_heatmap")),
             box(width = 6, plotlyOutput("plot_dropout_development"))
           ),
