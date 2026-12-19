@@ -37,7 +37,7 @@ ui <- dashboardPage(
       options  = list(placeholder = "Type a school name...")
     ),
     selectizeInput(
-      "study_courses", "Choose study cours:",
+      "study_courses", "Choose study course:",
       choices  = NULL,
       multiple = TRUE,
       options  = list(placeholder = "Type a study course...")
@@ -130,10 +130,32 @@ ui <- dashboardPage(
       ),
       tabItem("wellbeing",
               fluidRow(
-                selectInput("wellbeing_year", "Year:",
-                            choices  = wellbeing_years,
-                            selected = tail(wellbeing_years, 1)),
-                box(width = 12, plotlyOutput("plot_wellbeing_by_school", height = "100%"))
+                column(width = 12,
+                       selectInput("wellbeing_year", "Year:",
+                                   choices  = wellbeing_years,
+                                   selected = tail(wellbeing_years, 1),
+                                   width = "200px")
+                )
+              ),
+              fluidRow(
+                box(width = 12, plotlyOutput("plot_wellbeing_by_school", height = "600px"))
+              ),
+              fluidRow(
+                box(width = 12, title = "About this graph",
+                    tags$p("This graph was made with the help of AI. We used Claude (Opus 5.5) by Anthropic, through claude.ai,
+            and gave it the well-being dataset together with the code for one of our other graphs."),
+                    tags$p(tags$b("Prompts we used:")),
+                    tags$ol(
+                      tags$li("\"I have provided you a dataset. You have to choose the graph that represents it the best.
+               The following is an example of how the currently implemented graphs have been created.\""),
+                      tags$li("\"Are you happy with the graph?\""),
+                      tags$li("\"You have to know: The graph is meant to help young people choose a gymnasium.
+               Does this change your opinion?\"")
+                    ),
+                    tags$p("The other prompts only dealt with implementation, such as translating the labels to English and fixing errors."),
+                    tags$p(tags$b("Question it answers: "),
+                           "Is there a difference in the well-being of students that would make me choose one gymnasium over another?")
+                )
               )
       ),
       tabItem(
