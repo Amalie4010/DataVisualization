@@ -4,19 +4,31 @@ library(plotly)
 library(shinyWidgets)
 
 ui <- dashboardPage(
-  dashboardHeader(title = "School"),
+  dashboardHeader(title = "What High school?"),
   dashboardSidebar(
+    tags$head(
+      tags$link(rel = "stylesheet", type = "text/css", href = "custom.css")
+    ),
     sidebarMenu(
       id = "tabs",
-      menuItem("Grades", tabName = "grades", icon = icon("chart-bar"), selected = TRUE),
-      menuItem("Gender", tabName = "gender", icon = icon("chart-bar"), selected = TRUE),
-      menuItem("Study Course", tabName = "study_course", icon = icon("chart-bar"), selected = TRUE),
-      menuItem("Dropout", tabName = "dropout", icon = icon("chart-bar"), selected = TRUE),
-      menuItem("Wellbeing vs absense", tabName = "Animation", icon = icon("chart-bar"), selected = TRUE),
-      menuItem("Well-being", tabName = "wellbeing", icon = icon("face-smile")),
-      menuItem("Absence & Grades Combined", tabName = "absence_grades", icon = icon("chart-line")),
-      menuItem("Completion", tabName = "completion", icon = icon("graduation-cap"))
+      menuItem("1. Grades & drive", icon = icon("graduation-cap"),
+               menuSubItem("Grades",              tabName = "grades"),
+               menuSubItem("Attendance & grades", tabName = "absence_grades"),
+               menuSubItem("Dropout",             tabName = "dropout"),
+               menuSubItem("Completion",          tabName = "completion")
+      ),
+      
+      menuItem("2. Classmates", icon = icon("users"),
+               menuSubItem("Gender split",       tabName = "gender"),
+               menuSubItem("Course popularity",  tabName = "study_course")
+      ),
+      
+      menuItem("3. Wellbeing", icon = icon("face-smile"),
+               menuSubItem("Wellbeing by school",   tabName = "wellbeing"),
+               menuSubItem("Wellbeing vs absence",  tabName = "Animation")
+      )
     ),
+    downloadButton("download_report", "Download PDF report", class = "btn-block"),
     selectizeInput(
       "school", "Highlight school:",
       choices  = NULL,
@@ -33,33 +45,33 @@ ui <- dashboardPage(
                        choices = education_choices,
                        selected = education_choices),
     checkboxGroupInput("region", "Choose region:",
-       choices  = region_choices,
-       selected = region_choices)
+                       choices  = region_choices,
+                       selected = region_choices)
   ),
   dashboardBody(
     tabItems(
       tabItem("grades",
-        fluidRow(
-          box(width = 12, plotlyOutput("plot_grades_by_school"))
-        ),
-        fluidRow(
-          box(width = 8, plotlyOutput("plot_grades_combined")),
-          box(width = 4, plotlyOutput("plot_grades_by_education"))
-        )
+              fluidRow(
+                box(width = 12, plotlyOutput("plot_grades_by_school"))
+              ),
+              fluidRow(
+                box(width = 8, plotlyOutput("plot_grades_combined")),
+                box(width = 4, plotlyOutput("plot_grades_by_education"))
+              )
       ),
       tabItem("gender",
               fluidRow(
                 box(width = 12,
-                column(width = 12,
-                       sliderTextInput(
-                         inputId  = "gender_year",
-                         label    = "School year:",
-                         choices  = sort(unique(gender_education$Year)),
-                         selected = max(gender_education$Year),
-                         animate  = animationOptions(interval = 1000, loop = FALSE),
-                         width    = "100%",
-                         grid     = TRUE
-                       ))
+                    column(width = 12,
+                           sliderTextInput(
+                             inputId  = "gender_year",
+                             label    = "School year:",
+                             choices  = sort(unique(gender_education$Year)),
+                             selected = max(gender_education$Year),
+                             animate  = animationOptions(interval = 1000, loop = FALSE),
+                             width    = "100%",
+                             grid     = TRUE
+                           ))
                 )
               ),
               fluidRow(
@@ -68,89 +80,90 @@ ui <- dashboardPage(
               )
       ),
       tabItem("study_course",
-        fluidRow(
-            box(width = 12,
-               radioButtons("course_unit", NULL,
-                  choices = c("Number of students" = "count",
-                    "Percentage" = "percent"),
-                     inline = TRUE),
-                  plotlyOutput("plot_students_by_course", height = "600px"))
-          )
-        ),
-        tabItem("dropout",
-          fluidRow(
-            box(width = 12,
-              column(width = 12,
-                     sliderTextInput(
-                       inputId  = "school_year",
-                       label    = "School year:",
-                       choices  = dropout_years,
-                       selected = tail(dropout_years, 1),
-                       animate  = animationOptions(interval = 1000, loop = FALSE),
-                       width    = "100%",
-                       grid     = TRUE
-                     ))
-            )
-          ),
-          fluidRow(
-            box(width = 7, plotlyOutput("plot_dropout_heatmap")),
-            box(
-              width = 5,
-              plotlyOutput("plot_dropout_development"),
-              column(width = 12,
-                radioButtons("dropout_unit", NULL,
-                  choices = c("Number of dropouts" = "count", "Percentage of students" = "percent"), 
-                  inline = TRUE
-                )
+              fluidRow(
+                box(width = 12,
+                    radioButtons("course_unit", NULL,
+                                 choices = c("Number of students" = "count",
+                                             "Percentage" = "percent"),
+                                 inline = TRUE),
+                    plotlyOutput("plot_students_by_course"))
               )
-            )
-          ),
-          fluidRow(
-                box(width = 6, img(src = "Nautolus.png", width = "100%"))
+      ),
+      tabItem("dropout",
+              fluidRow(
+                box(width = 12,
+                    column(width = 12,
+                           sliderTextInput(
+                             inputId  = "school_year",
+                             label    = "School year:",
+                             choices  = dropout_years,
+                             selected = tail(dropout_years, 1),
+                             animate  = animationOptions(interval = 1000, loop = FALSE),
+                             width    = "100%",
+                             grid     = TRUE
+                           ))
+                )
+              ),
+              
+              fluidRow(
+                
+                box(
+                  width = 6,
+                  plotlyOutput("plot_dropout_development"),
+                  column(width = 12,
+                         radioButtons("dropout_unit", NULL,
+                                      choices = c("Number of dropouts" = "count", "Percentage of students" = "percent"), 
+                                      inline = TRUE
+                         )
+                  )
+                ),
+                box(width = 6, plotlyOutput("plot_dropout_heatmap")),
+                box(width = 4, img(src = "Nautolus.png", width = "100%"))
+              ),
+              
+      ),
+      tabItem("Animation",
+              fluidRow(
+                box(width = 12, plotlyOutput("plot_wellbeing_absence", height = "100%"))
+              )
+      ),
+      tabItem("wellbeing",
+              fluidRow(
+                selectInput("wellbeing_year", "Year:",
+                            choices  = wellbeing_years,
+                            selected = tail(wellbeing_years, 1)),
+                box(width = 12, plotlyOutput("plot_wellbeing_by_school", height = "100%"))
+              )
+      ),
+      tabItem(
+        tabName = "absence_grades",
+        fluidRow(
+          box(
+            width = 12,
+            plotlyOutput("plot_absence_grades", height = "460px")
           )
         ),
-        tabItem("Animation",
-          fluidRow(
-            box(width = 12, plotlyOutput("plot_wellbeing_absence", height = "600px"))
-          )
+        fluidRow(
+          box(width = 6, plotlyOutput("plot_absence_grades_2022", height = "300px")),
+          box(width = 6, plotlyOutput("plot_absence_grades_2023", height = "300px"))
         ),
-        tabItem("wellbeing",
-          fluidRow(
-            selectInput("wellbeing_year", "Year:",
-                        choices  = wellbeing_years,
-                        selected = tail(wellbeing_years, 1)),
-            box(width = 12, plotlyOutput("plot_wellbeing_by_school", height = "600px"))
-          )
-        ),
-        tabItem(
-          tabName = "absence_grades",
-          fluidRow(
-            box(
-              width = 12,
-              plotlyOutput("plot_absence_grades", height = "460px")
-            )
-          ),
-          fluidRow(
-            box(width = 6, plotlyOutput("plot_absence_grades_2022", height = "300px")),
-            box(width = 6, plotlyOutput("plot_absence_grades_2023", height = "300px"))
-          ),
-          fluidRow(
-            box(width = 6, plotlyOutput("plot_absence_grades_2024", height = "300px")),
-            box(width = 6, plotlyOutput("plot_absence_grades_2025", height = "300px"))
-          )
-        ),
-        tabItem(
-          tabName = "completion",
-          fluidRow(
-            box(
-              width = 12,
-              plotlyOutput("plot_completion", height = "650px")
-            )
+        fluidRow(
+          box(width = 6, plotlyOutput("plot_absence_grades_2024", height = "300px")),
+          box(width = 6, plotlyOutput("plot_absence_grades_2025", height = "300px"))
+        )
+      ),
+      tabItem(
+        tabName = "completion",
+        fluidRow(
+          box(
+            width = 12,
+            plotlyOutput("plot_completion", height = "650px")
           )
         )
       )
     )
   )
+)
 
 
 server <- function(input, output, session) {
@@ -245,13 +258,13 @@ server <- function(input, output, session) {
                              input$dropout_unit == "percent")
   })
   
-
+  
   # Animation
   output$plot_wellbeing_absence <- renderPlotly({
     req(input$education)
     plot_wellbeing_absence(bubble_data, input$education, input$school, region_ids = region_ids())
   })
-
+  
   #Well being
   output$plot_wellbeing_by_school <- renderPlotly({
     req(input$education, input$wellbeing_year)
@@ -291,6 +304,17 @@ server <- function(input, output, session) {
     req(input$education)
     plot_completion(completion_df, input$education)
   })
+  
+  #report button
+  output$download_report <- downloadHandler(
+    filename = function() {
+      "group13_report.pdf"
+    },
+    content = function(file) {
+      file.copy("www/report.pdf", file)
+    },
+    contentType = "application/pdf"
+  )
 }
 
 

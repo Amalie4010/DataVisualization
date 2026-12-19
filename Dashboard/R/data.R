@@ -138,8 +138,17 @@ wellbeing_school <- read_excel("data/Elevtrivsel.xlsx", skip = 1) |>
 wellbeing_years <- sort(unique(wellbeing_school$Year))
 
 # Absence Grades
-absence_grades_df <- readxl::read_excel(
+absence_grades_df <- read_excel(
   "data/Absence_and_Grades_Combined.xlsx",
   sheet = "Combined_Data"
 )
+
+# Completion
+completion_df <- read_excel("data/CompletionCombined.xlsx", sheet = "Combined") |>
+  mutate(
+    rate      = completed / started,
+    programme = factor(programme, levels = c("Stx (3 years)", "Hhx (3 years)",
+                                             "Htx (3 years)", "Hf (2 years)")),
+    edu_short = sub(" \\(.*\\)", "", as.character(programme))
+  )
 
