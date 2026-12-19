@@ -2,6 +2,7 @@ library(shiny)
 library(shinydashboard)
 library(plotly)
 library(shinyWidgets)
+library(dplyr)
 
 ui <- dashboardPage(
   dashboardHeader(title = "What High school?"),
@@ -119,7 +120,7 @@ ui <- dashboardPage(
                 ),
                 box(width = 6, plotlyOutput("plot_dropout_heatmap")),
                 box(width = 4, img(src = "Nautolus.png", width = "100%"))
-              ),
+              )
               
       ),
       tabItem("Animation",

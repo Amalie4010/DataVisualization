@@ -4,6 +4,7 @@ library(htmlwidgets)
 library(viridisLite)
 library(scales)
 library(grid)
+library(dplyr)
 
 # Grades over time
 plot_grades_by_school <- function(data, educations, school_ids = NULL, region_ids = NULL) {
