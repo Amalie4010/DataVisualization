@@ -37,15 +37,15 @@ ui <- dashboardPage(
       options  = list(placeholder = "Type a school name...")
     ),
     selectizeInput(
-      "study_courses", "Choose study cours:",
+      "study_courses", "Study cours:",
       choices  = NULL,
       multiple = TRUE,
       options  = list(placeholder = "Type a study course...")
     ),
-    checkboxGroupInput("education", "Choose education:",
+    checkboxGroupInput("education", "Education:",
                        choices = education_choices,
                        selected = education_choices),
-    checkboxGroupInput("region", "Choose region:",
+    checkboxGroupInput("region", "Region:",
                        choices  = region_choices,
                        selected = region_choices)
   ),
@@ -53,6 +53,7 @@ ui <- dashboardPage(
     tabItems(
       tabItem("grades",
               fluidRow(
+                box(width = 12, "Use the filters on the sidebart to personalize the graphs!"),
                 box(width = 12, plotlyOutput("plot_grades_by_school"))
               ),
               fluidRow(
@@ -168,19 +169,35 @@ ui <- dashboardPage(
 
 
 server <- function(input, output, session) {
-  # The region selector
-  selected_region <- debounce(reactive(input$region), 500)
+  # seloctor
+  selected_education <- debounce(reactive(input$education), 500)
+  selected_region    <- debounce(reactive(input$region), 500)
   
-  observeEvent(input$region, {
-    ids <- school_regions |>
-      filter(Region %in% input$region) |>
-      pull(id) |>
-      unique() |>
-      sort()
+  eligible_ids <- reactive({
+    edu <- selected_education()
+    reg <- selected_region()
     
-    updateSelectizeInput(session, "school", choices = ids,
-                         selected = intersect(input$region, ids),
-                         server = TRUE)
+    edu_ids <- grades_school |>
+      filter(length(edu) == 0 | Education %in% edu) |>
+      pull(id) |>
+      unique()
+    
+    reg_ids <- school_regions |>
+      filter(length(reg) == 0 | Region %in% reg) |>
+      pull(id) |>
+      unique()
+    
+    sort(intersect(edu_ids, reg_ids))
+  })
+  
+  observeEvent(eligible_ids(), {
+    ids <- eligible_ids()
+    updateSelectizeInput(
+      session, "school",
+      choices  = ids,
+      selected = intersect(input$school, ids),
+      server   = TRUE
+    )
   }, ignoreNULL = FALSE)
   
   # Translates region to school ids
@@ -189,21 +206,7 @@ server <- function(input, output, session) {
       filter(Region %in% input$region) |>
       pull(id)
   })
-  
-  # The education selector
-  selected_education <- debounce(reactive(input$education), 500)
-  
-  observeEvent(input$education, {
-    ids <- grades_school |>
-      filter(Education %in% input$education) |>
-      pull(id) |>
-      unique() |>
-      sort()
-    
-    updateSelectizeInput(session, "school", choices = ids,
-                         selected = intersect(input$school, ids),
-                         server = TRUE)
-  }, ignoreNULL = FALSE)
+
   
   # The course selector
   updateSelectizeInput(

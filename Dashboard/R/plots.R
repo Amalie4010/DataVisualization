@@ -275,10 +275,14 @@ plot_dropout_heatmap <- function(data, school_year, educations) {
         " (%{customdata} students)<extra></extra>"
       ),
       colorbar = list(
-        title = "Share of<br>yearly dropouts", # can this be made vertical?
-        ticksuffix = "%", # the numbers don't get the %
+        title = list(
+          text = "Share of yearly dropouts",
+          side = "right"
+        ),
+        tickmode = "array",
         tickvals = seq(0, max_color, by = 10),
-        ticktext = c(seq(0, max_color - 10, by = 10), paste0(max_color, "+")),
+        ticktext = c(paste0(seq(0, max_color - 10, by = 10), "%"),
+                     paste0(max_color, "%+")),
         len = 0.9,
         lenmode = "fraction",
         thickness = 18,
@@ -320,7 +324,7 @@ plot_dropout_development <- function(data, educations, year = NULL, percent = FA
     layout(
       title = if (percent) "Share of students who dropped out" else "Dropouts per school year",
       xaxis = list(title = "", tickangle = -45),
-      yaxis = list(title = "", ticksuffix = if (percent) "%" else ""),
+      yaxis = list(title = if (percent) "Procentage of students" else "Number of students", ticksuffix = if (percent) "%" else ""),
       shapes = lines,
       legend = list(orientation = "h", x = 0.5, xanchor = "center",
                     y = -0.35, yanchor = "top"),
@@ -390,7 +394,7 @@ plot_wellbeing_absence <- function(data, educations, school_ids = NULL, region_i
     layout(
       title = "Wellbeing and absence",
       xaxis = list(title = "I enjoy going to school (1-5)", range = x_range),
-      yaxis = list(title = "Absence (%)", range = range(d$Absence, na.rm = TRUE))
+      yaxis = list(title = "Absence (%)", range = range(d$Absence, na.rm = TRUE), ticksuffix = "%")
     ) |>
     animation_opts(frame = 800, transition = 400, redraw = FALSE) |>
     animation_slider(currentvalue = list(prefix = "Year: "))
@@ -446,7 +450,7 @@ plot_absence_vs_grades <- function(data, educations, school_ids = NULL, year = N
   }
   
   p |> layout(title = paste0("Absence % vs. Average Grade (", yr_label, ")"),
-              xaxis = list(title = "Absence (%)"),
+              xaxis = list(title = "Absence (%)", ticksuffix = "%"),
               yaxis = list(title = "Average Grade"))
 }
 
