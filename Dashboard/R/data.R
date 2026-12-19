@@ -113,7 +113,7 @@ dropout_yearly <- dropout_education |>
   summarise(Dropouts = sum(Dropouts), .groups = "drop") |>
   mutate(Education = as.character(Education),
          Year = as.integer(str_sub(SchoolYear, 1, 4))) |>   # "2023/2024" becomes 2023
-  left_join(population_education, by = c("Education", "Year")) |>
+  inner_join(population_education, by = c("Education", "Year")) |>
   mutate(Percent = Dropouts / Students * 100)
 
 
