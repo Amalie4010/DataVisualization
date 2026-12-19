@@ -24,9 +24,9 @@ ui <- dashboardPage(
                menuSubItem("Course popularity",  tabName = "study_course")
       ),
       
-      menuItem("3. Wellbeing", icon = icon("face-smile"),
-               menuSubItem("Wellbeing by school",   tabName = "wellbeing"),
-               menuSubItem("Wellbeing & absence",  tabName = "Animation")
+      menuItem("3. Well-being", icon = icon("face-smile"),
+               menuSubItem("Well-being by school",   tabName = "wellbeing"),
+               menuSubItem("Well-being & absence",  tabName = "Animation")
       )
     ),
     downloadButton("download_report", "Download PDF report", class = "btn-block"),

@@ -291,8 +291,8 @@ plot_dropout_heatmap <- function(data, school_year, educations) {
       )
     ) |>
     layout(
-      title = paste("Share of yearly dropouts per month: ", school_year),
-      xaxis = list(title = "", tickangle = -45),
+      title = paste("Share of yearly dropouts per month (", school_year,")"),
+      xaxis = list(title = ""),
       yaxis = list(title = ""),
       margin = list(l = 30, r = 70)
     )
@@ -322,7 +322,7 @@ plot_dropout_development <- function(data, educations, year = NULL, percent = FA
                         else Dropouts)
   ) |>
     layout(
-      title = if (percent) "Share of students who dropped out" else "Dropouts per school year",
+      title = if (percent) "Dropout % per school year" else "Dropouts per school year",
       xaxis = list(title = "", tickangle = -45),
       yaxis = list(title = if (percent) "Procentage of students" else "Number of students", ticksuffix = if (percent) "%" else ""),
       shapes = lines,
@@ -340,7 +340,7 @@ plot_wellbeing_absence <- function(data, educations, school_ids = NULL, region_i
     filter(Education %in% educations) |>
     mutate(
       Hover = paste0(id,
-                     "<br>Wellbeing: ", round(Wellbeing, 2),
+                     "<br>Well-being: ", round(Wellbeing, 2),
                      "<br>Absence: ", round(Absence, 1), "%",
                      "<br>Students: ", Students),
       Highlight = id %in% school_ids,
@@ -392,7 +392,7 @@ plot_wellbeing_absence <- function(data, educations, school_ids = NULL, region_i
       inherit = FALSE
     ) |>
     layout(
-      title = "Wellbeing and absence",
+      title = "Well-being and absence",
       xaxis = list(title = "I enjoy going to school (1-5)", range = x_range),
       yaxis = list(title = "Absence (%)", range = range(d$Absence, na.rm = TRUE), ticksuffix = "%")
     ) |>
@@ -446,7 +446,8 @@ plot_absence_vs_grades <- function(data, educations, school_ids = NULL, year = N
       add_trace(data = red, x = ~AbsencePct, y = ~AvgGrade,
                 type = "scatter", mode = "markers",
                 marker = list(size = 12, color = "red", symbol = "circle-open"),
-                hoverinfo = "text", text = ~id, inherit = FALSE)
+                hoverinfo = "text", text = ~id, inherit = FALSE,
+                showlegend = FALSE)
   }
   
   p |> layout(title = paste0("Absence % vs. Average Grade (", yr_label, ")"),

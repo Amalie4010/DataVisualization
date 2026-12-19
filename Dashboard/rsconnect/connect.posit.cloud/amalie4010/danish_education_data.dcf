@@ -1,0 +1,13 @@
+name: danish_education_data
+title: Danish Education Data
+username: amalie4010
+account: amalie4010
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a28e9a-c573-73b6-d1dc-72be89e994b2
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/amalie4010/content/01a28e9a-c573-73b6-d1dc-72be89e994b2
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
